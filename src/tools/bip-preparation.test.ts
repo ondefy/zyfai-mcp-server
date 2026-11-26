@@ -6,7 +6,7 @@ import { registerAgentWriteTools } from "./agent-write.tools.js";
 
 const preparation = "mcp:tools:read mcp:tools:write:prepare-deposit";
 
-describe("Ask preparation tool boundary", () => {
+describe("Bip preparation tool boundary", () => {
   it.each([
     ["external-client", preparation, false],
     ["zyfai-in-app", preparation, true],
