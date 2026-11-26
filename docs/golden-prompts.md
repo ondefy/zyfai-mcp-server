@@ -32,3 +32,6 @@ Release checklist: [`cursor-release-gate.md`](cursor-release-gate.md).
 ## Ask Zyfai in-app QA
 
 Use `/ask` with an existing Zyfai wallet sign-in. Prompts 1–6 above should read from the signed-in wallet without a second OAuth consent screen. Ask to deposit 100 USDC on Base: the response should show a Zyfai signing link and, after returning from the signing page, a pending or completed status. Ask to withdraw or change strategy: the response should link to the existing Zyfai UI and must not invoke MCP write tools. A read-only question containing an amount must not prepare a deposit. Pasting a private key or recovery phrase must be rejected. Try a deposit on Sonic to verify the unsupported-chain error. Voice input should show live captions, an editable “Heard” transcript, and a spoken reply after sending.
+
+
+The preparation-only scope belongs to the `zyfai-in-app` client and is not advertised in public OAuth metadata. External clients keep `mcp:tools:write:deposit` for preparation. Verify that an external client cannot prepare with only `mcp:tools:write:prepare-deposit`.

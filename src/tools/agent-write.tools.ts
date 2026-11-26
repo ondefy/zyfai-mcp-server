@@ -107,7 +107,8 @@ export function registerAgentWriteTools(
       try {
         requireAuthForTool();
         if (
-          !scopeIncludes("mcp:tools:write:prepare-deposit") &&
+          !(requireMcpAuth().clientId === "zyfai-in-app" &&
+            scopeIncludes("mcp:tools:write:prepare-deposit")) &&
           !scopeIncludes("mcp:tools:write:deposit")
         ) {
           return toolError("Missing scope mcp:tools:write:prepare-deposit");
@@ -362,3 +363,4 @@ export function registerAgentWriteTools(
     },
   );
 }
+

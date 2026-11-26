@@ -62,8 +62,8 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   return "mcp:tools:read";
 }
 
+// The in-app preparation scope is issued internally. External clients use deposit scope.
 const WRITE_TOOL_SCOPES = [
-  "mcp:tools:write:prepare-deposit",
   "mcp:tools:write:configure",
   "mcp:tools:write:deposit",
   "mcp:tools:write:withdraw",
@@ -122,7 +122,7 @@ export function collectToolsCallNames(body: unknown): string[] {
  */
 export function authorizeMcpRequestBody(
   body: unknown,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const toolNames = collectToolsCallNames(body);
   for (const toolName of toolNames) {
@@ -136,7 +136,7 @@ export function authorizeMcpRequestBody(
 
 export function authorizeMcpToolCall(
   toolName: string,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const required = requiredScopeForTool(toolName);
   if (!required) {
@@ -153,7 +153,8 @@ export function authorizeMcpToolCall(
   const scopes = auth.scope.split(/\s+/).filter(Boolean);
   if (toolName === "prepare_deposit") {
     if (
-      scopes.includes("mcp:tools:write:prepare-deposit") ||
+      (auth.clientId === "zyfai-in-app" &&
+        scopes.includes("mcp:tools:write:prepare-deposit")) ||
       scopes.includes("mcp:tools:write:deposit")
     ) {
       return { ok: true };
@@ -189,3 +190,4 @@ export function authorizeMcpToolCall(
   }
   return { ok: true };
 }
+
