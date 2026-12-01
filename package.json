@@ -10,7 +10,7 @@
     "erc-8004"
   ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "Zyfai DeFi MCP Server with Streamable HTTP transport",
   "packageManager": "pnpm@10.13.1",
   "dependencies": {
