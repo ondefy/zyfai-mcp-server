@@ -169,4 +169,4 @@ This public server is separate from `zyf-knowledge-mcp`, Zyfai's internal code a
 
 ## License
 
-ISC
+MIT — see [LICENSE](LICENSE).
