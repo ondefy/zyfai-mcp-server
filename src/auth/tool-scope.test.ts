@@ -18,6 +18,12 @@ describe("authorizeMcpToolCall", () => {
     });
   });
 
+  it("keeps carry discovery public and owner handoff read-scoped", () => {
+    expect(authorizeMcpToolCall("find_carry_opportunities", undefined)).toEqual({ ok: true });
+    expect(authorizeMcpToolCall("open_carry_page", undefined)).toMatchObject({ status: 401 });
+    expect(authorizeMcpToolCall("open_carry_page", { scope: "mcp:tools:read" })).toEqual({ ok: true });
+  });
+
   it("returns 401 for protected tools without a session", () => {
     expect(authorizeMcpToolCall("get_account", undefined)).toMatchObject({
       ok: false,

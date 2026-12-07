@@ -18,6 +18,7 @@ import type {
   UpdateUserProfileRequest,
 } from "@zyfai/sdk";
 import { config } from "../config/env.js";
+import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
 import { requireMcpAuth } from "../auth/request-context.js";
 
@@ -74,6 +75,10 @@ export class ZyfaiApiService {
       undefined,
       "live",
     );
+  }
+
+  async getCarryOpportunities(params: { ltv: number; strategy: CarryStrategy }) {
+    return discoverCarry(this.getPublicSDK(), params);
   }
 
   // --- Authenticated reads ---

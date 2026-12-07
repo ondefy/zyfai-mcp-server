@@ -4,6 +4,7 @@
  */
 const PUBLIC_TOOLS = new Set([
   "find_opportunities",
+  "find_carry_opportunities",
   "compare_opportunities",
   "get-available-protocols",
 ]);
@@ -24,6 +25,7 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   }
   const readTools = new Set([
     "get_account",
+    "open_carry_page",
     "get_portfolio",
     "get_positions",
     "preview_action",
