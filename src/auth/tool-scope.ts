@@ -44,11 +44,10 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   if (readTools.has(toolName)) {
     return "mcp:tools:read";
   }
-  if (
-    toolName === "register_deposit" ||
-    toolName === "prepare_deposit" ||
-    toolName === "register_withdraw"
-  ) {
+  if (toolName === "prepare_deposit") {
+    return "mcp:tools:write:prepare-deposit";
+  }
+  if (toolName === "register_deposit" || toolName === "register_withdraw") {
     return "mcp:tools:write:deposit";
   }
   if (
@@ -165,6 +164,20 @@ export function authorizeMcpToolCall(
       status: 403,
       error: "insufficient_scope",
       message: "Missing scope mcp:tools:write:deposit",
+    };
+  }
+  if (toolName === "prepare_deposit") {
+    if (
+      scopes.includes("mcp:tools:write:prepare-deposit") ||
+      scopes.includes("mcp:tools:write:deposit")
+    ) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      status: 403,
+      error: "insufficient_scope",
+      message: "Missing scope mcp:tools:write:prepare-deposit",
     };
   }
   if (!scopes.includes(required)) {
