@@ -43,6 +43,7 @@
     "dev": "tsc && node build/index.js",
     "dev:watch": "sh scripts/dev-watch.sh",
     "release": "bash scripts/release.sh",
+    "reload-env": "bash scripts/reload-env.sh",
     "clean": "rm -rf build"
   }
 }
