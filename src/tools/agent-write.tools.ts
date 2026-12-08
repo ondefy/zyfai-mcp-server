@@ -5,7 +5,11 @@ import {
 } from "@zyfai/sdk";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
+import {
+  requireMcpAuth,
+  scopeAllowsPrepareDeposit,
+  scopeIncludes,
+} from "../auth/request-context.js";
 import {
   authenticatedEoa,
   requireAuthForTool,
@@ -106,8 +110,8 @@ export function registerAgentWriteTools(
     async ({ chainId, amount, asset, spendToken, spendChainId }) => {
       try {
         requireAuthForTool();
-        if (!scopeIncludes("mcp:tools:write:deposit")) {
-          return toolError("Missing scope mcp:tools:write:deposit");
+        if (!scopeAllowsPrepareDeposit()) {
+          return toolError("Missing scope mcp:tools:write:prepare-deposit");
         }
         const eoa = authenticatedEoa();
         const leastUnits = humanAmountToLeastUnits(
