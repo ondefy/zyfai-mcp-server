@@ -94,6 +94,21 @@ describe("authorizeMcpToolCall", () => {
     ).toEqual({ ok: true });
   });
 
+  it("allows prepare_deposit with prepare-only scope (Bip in-app token)", () => {
+    const bipScope = "mcp:tools:read mcp:tools:write:prepare-deposit";
+    expect(authorizeMcpToolCall("prepare_deposit", { scope: bipScope })).toEqual(
+      { ok: true },
+    );
+    expect(
+      authorizeMcpToolCall("register_deposit", { scope: bipScope }),
+    ).toMatchObject({
+      ok: false,
+      status: 403,
+      error: "insufficient_scope",
+      message: "Missing scope mcp:tools:write:deposit",
+    });
+  });
+
   it("requires read scope for deposit and withdraw lifecycle tools", () => {
     const lifecycleTools = [
       "wait_for_deposit_position",
@@ -190,6 +205,14 @@ describe("authorizeMcpRequestBody", () => {
         [toolsCall("prepare_deposit"), toolsCall("register_deposit")],
         { scope: "mcp:tools:read mcp:tools:write:deposit" },
       ),
+    ).toEqual({ ok: true });
+  });
+
+  it("allows prepare_deposit in a batch with Bip prepare-only scope", () => {
+    expect(
+      authorizeMcpRequestBody([toolsCall("prepare_deposit")], {
+        scope: "mcp:tools:read mcp:tools:write:prepare-deposit",
+      }),
     ).toEqual({ ok: true });
   });
 });

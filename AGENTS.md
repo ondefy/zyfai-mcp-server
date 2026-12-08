@@ -109,10 +109,11 @@ Docker: `pnpm-lock.yaml` + `Dockerfile` (default `PORT=3005`).
 On the MCP host, from `/apps/zyfai-mcp-server`:
 
 ```bash
-pnpm run release
+pnpm run release          # pull, build, restart from .env
+pnpm run reload-env       # after .env-only edits (no git pull)
 ```
 
-[`scripts/release.sh`](scripts/release.sh) pulls `main` as `deploy` (GitHub SSH key), then `pnpm install --frozen-lockfile` and `pnpm run build` as the current user (`sudo -u deploy pnpm` is not on the sudoers whitelist). It restarts PM2 app `zyfai-mcp-server` with `PM2_HOME=/home/deploy/.pm2`, applies `.env` via `--update-env` without copying the rest of the shell, and runs `pm2 save`. Nginx for `mcp.zyf.ai` is left alone. Host Node / PM2 upgrade: [`docs/host-node-upgrade-runbook.md`](docs/host-node-upgrade-runbook.md).
+[`scripts/release.sh`](scripts/release.sh) pulls `main` as `deploy` (GitHub SSH key), then `pnpm install --frozen-lockfile` and `pnpm run build` as the current user (`sudo -u deploy pnpm` is not on the sudoers whitelist). Both release and [`scripts/reload-env.sh`](scripts/reload-env.sh) restart PM2 app `zyfai-mcp-server` with `PM2_HOME=/home/deploy/.pm2` by parsing `.env` into a clean environment (plain `pm2 restart --update-env` can leave stale secrets in PM2). Use `GIT_SKIP_PULL=1 pnpm run release` when the tree is already synced but `sudo -u deploy git pull` is blocked. Nginx for `mcp.zyf.ai` is left alone. Host Node / PM2 upgrade: [`docs/host-node-upgrade-runbook.md`](docs/host-node-upgrade-runbook.md).
 
 ## Repository map
 
