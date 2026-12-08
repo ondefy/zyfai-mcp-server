@@ -40,9 +40,11 @@ See `.env.example`. Required for live API calls:
 
 - **Chains:** only `@zyfai/sdk` `SupportedChainId`: `1`, `8453`, `42161`. Tool schemas live in `src/config/chains.ts`.
 - Data-only chains on defi-api (e.g. Plasma `9745`) are **not** exposed here until the SDK adds them.
-- **Strategies:** MCP tools use public `conservative`, `aggressive`, and `yieldmaxxing`. Strategy writes call SDK `setStrategyWithProtocols` so protocols match the tier; asset scope comes from SDK `getManagedAssets()` when `asset` is omitted.
+- **Strategies:** MCP tools use public `conservative`, `balanced`, and `advanced`. Map to `@zyfai/sdk` `Strategy` in `src/config/strategies.ts` when the installed SDK still exposes `aggressive` / `yieldmaxxing`. Strategy writes call SDK `setStrategyWithProtocols` so protocols match the tier; asset scope comes from SDK `getManagedAssets()` when `asset` is omitted.
 
 ## Commands
+
+Use Node **22.23.4** (CI / [`.nvmrc`](.nvmrc)) and the pnpm version in `package.json`.
 
 ```bash
 pnpm install
@@ -110,7 +112,7 @@ On the MCP host, from `/apps/zyfai-mcp-server`:
 pnpm run release
 ```
 
-[`scripts/release.sh`](scripts/release.sh) pulls `main` as `deploy` (GitHub SSH key), then `pnpm install --frozen-lockfile` and `pnpm run build` as the current user (`sudo -u deploy pnpm` is not on the sudoers whitelist). It restarts PM2 app `zyfai-mcp-server` with `PM2_HOME=/home/deploy/.pm2`, applies `.env` via `--update-env` without copying the rest of the shell, and runs `pm2 save`. Nginx for `mcp.zyf.ai` is left alone.
+[`scripts/release.sh`](scripts/release.sh) pulls `main` as `deploy` (GitHub SSH key), then `pnpm install --frozen-lockfile` and `pnpm run build` as the current user (`sudo -u deploy pnpm` is not on the sudoers whitelist). It restarts PM2 app `zyfai-mcp-server` with `PM2_HOME=/home/deploy/.pm2`, applies `.env` via `--update-env` without copying the rest of the shell, and runs `pm2 save`. Nginx for `mcp.zyf.ai` is left alone. Host Node / PM2 upgrade: [`docs/host-node-upgrade-runbook.md`](docs/host-node-upgrade-runbook.md).
 
 ## Repository map
 

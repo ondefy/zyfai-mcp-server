@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zyfai",
+  "displayName": "Zyfai",
+  "version": "0.1.0",
+  "description": "Public Model Context Protocol server for Zyfai. Agents can discover yields, compare opportunities, inspect a portfolio, and prepare deposits.",
+  "author": {
+    "name": "Zyfai",
+    "url": "https://zyf.ai"
+  },
+  "homepage": "https://zyf.ai",
+  "repository": "https://github.com/ondefy/zyfai-mcp-server",
+  "license": "ISC",
+  "keywords": ["zyfai"]
+}

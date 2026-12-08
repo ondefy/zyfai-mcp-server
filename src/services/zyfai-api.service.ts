@@ -78,11 +78,19 @@ export class ZyfaiApiService {
   }
 
   async getConservativeOpportunities(chainId?: SupportedChainId) {
-    return this.getPublicSDK().getConservativeOpportunities(chainId);
+    return this.getPublicSDK().getConservativeOpportunities(
+      chainId,
+      undefined,
+      "live",
+    );
   }
 
   async getAggressiveOpportunities(chainId?: SupportedChainId) {
-    return this.getPublicSDK().getAggressiveOpportunities(chainId);
+    return this.getPublicSDK().getAggressiveOpportunities(
+      chainId,
+      undefined,
+      "live",
+    );
   }
 
   // --- Authenticated reads ---
@@ -181,6 +189,29 @@ export class ZyfaiApiService {
   async customizeBatch(customizations: CustomizationConfig[]) {
     const sdk = await this.sdkForUserScoped();
     return sdk.customizeBatch(customizations);
+  }
+
+  async ensureDepositAssetOnChain(params: {
+    asset: SupportedAsset;
+    chainId: SupportedChainId;
+  }) {
+    const sdk = await this.sdkForUserScoped();
+    const details = await sdk.getUserDetails(params.asset);
+    if (details.chains?.includes(params.chainId)) {
+      return { applied: false };
+    }
+
+    await sdk.setAssetStrategy({
+      asset: params.asset,
+      chains: [params.chainId],
+    });
+    const after = await sdk.getUserDetails(params.asset);
+    if (!after.chains?.includes(params.chainId)) {
+      throw new Error(
+        `First-deposit setup did not persist ${params.asset} chain ${params.chainId} configuration.`,
+      );
+    }
+    return { applied: true };
   }
 
   async prepareDeposit(params: {
