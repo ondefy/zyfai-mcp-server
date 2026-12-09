@@ -1,0 +1,4 @@
+0000000000000000000000000000000000000000 d0a6bc4be376c5ab57c8bc0614eb6af9886c02b2 Joe Pegler <joepegler123@gmail.com> 1794343793 +0000	branch: Created from refs/remotes/origin/feat/strategy_rename
+d0a6bc4be376c5ab57c8bc0614eb6af9886c02b2 28c53f76e5e6ded28b7182eb28d3b1f47bdb618f Joe Pegler <joepegler123@gmail.com> 1794343934 +0000	commit (merge): fix: merge main and expose conservative, balanced, advanced on MCP tools
+28c53f76e5e6ded28b7182eb28d3b1f47bdb618f 422ffcbfd5c92b48d8a0beaa5b6e15dd5d768542 Joe Pegler <joepegler123@gmail.com> 1794344340 +0000	commit: chore: depend on @zyfai/sdk ^1.1.0
+422ffcbfd5c92b48d8a0beaa5b6e15dd5d768542 37fd9f371a6acb2224ace2aeb6dc5d4ab4155c85 Joe Pegler <joepegler123@gmail.com> 1794344995 +0000	commit: chore: lock @zyfai/sdk to 1.1.0

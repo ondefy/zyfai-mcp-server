@@ -41,3 +41,11 @@ export function scopeIncludes(required: string): boolean {
   const scopes = auth.scope.split(/\s+/).filter(Boolean);
   return scopes.includes(required);
 }
+
+/** In-app Bip sessions use prepare-only scope; full deposit scope remains valid. */
+export function scopeAllowsPrepareDeposit(): boolean {
+  return (
+    scopeIncludes("mcp:tools:write:prepare-deposit") ||
+    scopeIncludes("mcp:tools:write:deposit")
+  );
+}

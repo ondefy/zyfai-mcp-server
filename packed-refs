@@ -1,0 +1,11 @@
+# pack-refs with: peeled fully-peeled sorted 
+504987cf4f1479daec2400bd62aa80b84c9b4f76 refs/remotes/origin/feat/add-api-key
+8e5f040fa8ac5af556a329ac5cf4ffb79e996167 refs/remotes/origin/feat/critical-fixes
+cf7d0e1817fb46afbb58be82a4123bd415ed8f90 refs/remotes/origin/feat/mcp
+53af7c978864dfc82b806d405af6b84b6a652a56 refs/remotes/origin/feat/mcp-defi-api
+8e4189cb9409784b5398db9e504069991d93be99 refs/remotes/origin/feat/mcp-sdk-integration
+8b50b19c3d63add690417c2556350d5cecc2da3a refs/remotes/origin/feat/test
+af28542a7ee3e4cde4655eb1e3cbbb5d31b3c188 refs/remotes/origin/feat/x402-integration
+8aafcf4db5e63e7c7baeeb45a6e90476c5148eb8 refs/remotes/origin/fix/working
+300a252f36b725547e2887a3c7768e9dc1d4114b refs/remotes/origin/main
+0809f1697d73102d8095ffb457175d27b3c0361b refs/remotes/origin/new

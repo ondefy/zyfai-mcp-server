@@ -1,0 +1,97 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+	ignorecase = true
+	precomposeunicode = true
+	worktree = ../../../zyfai-mcp-server
+[remote "origin"]
+	url = git@github.com:ondefy/zyfai-mcp-server.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
+	vscode-merge-base = origin/main
+[branch "chore/harness_work"]
+	remote = origin
+	vscode-merge-base = origin/main
+	merge = refs/heads/chore/harness_work
+[branch "docs/public-readme"]
+	remote = origin
+	merge = refs/heads/docs/public-readme
+	vscode-merge-base = origin/docs/public-readme
+[branch "chore/sdk-0-4-1"]
+	remote = origin
+	merge = refs/heads/chore/sdk-0-4-1
+	vscode-merge-base = origin/main
+[branch "chore/mcp-registry-1-0-1"]
+	remote = origin
+	vscode-merge-base = origin/main
+	merge = refs/heads/chore/mcp-registry-1-0-1
+[branch "docs/claude-connector-readme"]
+	remote = origin
+	vscode-merge-base = origin/main
+	merge = refs/heads/docs/claude-connector-readme
+[branch "docs/deposit-handover-description"]
+	remote = origin
+	vscode-merge-base = origin/main
+	merge = refs/heads/docs/deposit-handover-description
+[branch "chore/scrip_hardening"]
+	remote = origin
+	merge = refs/heads/chore/scrip_hardening
+	vscode-merge-base = origin/main
+[branch "feat/mcp-strategy-auto-protocols"]
+	remote = origin
+	merge = refs/heads/feat/mcp-strategy-auto-protocols
+	vscode-merge-base = origin/main
+[branch "feat/withdrawal_lifecycle"]
+	remote = origin
+	merge = refs/heads/feat/withdrawal_lifecycle
+	vscode-merge-base = origin/main
+[branch "feat/manual-allocation"]
+	remote = origin
+	merge = refs/heads/feat/manual-allocation
+	vscode-merge-base = origin/main
+[branch "feat/swap-deposit"]
+	vscode-merge-base = origin/main
+	remote = origin
+	merge = refs/heads/feat/swap-deposit
+[branch "fix/node-security"]
+	vscode-merge-base = origin/main
+	remote = origin
+	merge = refs/heads/fix/node-security
+[branch "feat/strategy-rename-tokens"]
+	vscode-merge-base = origin/main
+	remote = origin
+	merge = refs/heads/feat/strategy-rename-tokens
+[branch "feat/127-telegram-mcp-interactive-bot"]
+	remote = origin
+	merge = refs/heads/feat/127-telegram-mcp-interactive-bot
+	vscode-merge-base = origin/feat/strategy-rename-tokens
+[branch "feat/strategy_rename"]
+	remote = origin
+	vscode-merge-base = origin/feat/strategy_rename
+	merge = refs/heads/feat/strategy_rename
+[branch "feat/181-in-app-mcp-chat"]
+	remote = origin
+	merge = refs/heads/feat/181-in-app-mcp-chat
+	vscode-merge-base = origin/main
+[branch "docs/mit-license"]
+	remote = origin
+	merge = refs/heads/docs/mit-license
+[branch "chore/claim-grok-bot-directory"]
+	remote = origin
+	merge = refs/heads/chore/claim-grok-bot-directory
+[branch "docs/directory-listing-copy"]
+	remote = origin
+	merge = refs/heads/docs/directory-listing-copy
+[extensions]
+	worktreeConfig = true
+[branch "fix/mcp-reload-env-from-dotenv"]
+	remote = origin
+	merge = refs/heads/fix/mcp-reload-env-from-dotenv
+[branch "fix/prepare-deposit-tool-scope"]
+	remote = origin
+	merge = refs/heads/fix/prepare-deposit-tool-scope
+	vscode-merge-base = origin/main

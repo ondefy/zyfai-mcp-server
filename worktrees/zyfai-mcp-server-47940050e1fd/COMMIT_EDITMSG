@@ -1,0 +1,6 @@
+fix: add reload-env for MCP PM2 dotenv sync
+
+Extract PM2 restart logic so .env edits apply without stale PM2 secrets.
+Add pnpm run reload-env and GIT_SKIP_PULL for hosts that cannot sudo to deploy.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

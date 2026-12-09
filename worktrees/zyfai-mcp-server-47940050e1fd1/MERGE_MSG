@@ -1,0 +1,8 @@
+merge main
+
+# Conflicts:
+#	package.json
+#	pnpm-lock.yaml
+#	src/auth/tool-scope.test.ts
+#	src/auth/tool-scope.ts
+#	src/tools/agent-write.tools.ts

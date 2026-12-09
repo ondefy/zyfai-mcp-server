@@ -1,0 +1,6 @@
+0000000000000000000000000000000000000000 d25a4e3219a8fbe863829ba9d6080b9114e9c52a Joe Pegler <joepegler123@gmail.com> 1791286690 +0100	branch: Created from origin/main
+d25a4e3219a8fbe863829ba9d6080b9114e9c52a 792061d96dfe3c6228581ed49aab8da971890a56 Joe Pegler <joepegler123@gmail.com> 1791286690 +0100	commit: feat: auto-select protocols when MCP changes strategy
+792061d96dfe3c6228581ed49aab8da971890a56 c0af8dde325894352b0e4c97024b8dbf1e2cdc5d Joe Pegler <joepegler123@gmail.com> 1791287488 +0100	commit: fix: restore lockfile and pin SDK from GitHub until npm 0.6.0
+c0af8dde325894352b0e4c97024b8dbf1e2cdc5d c6f9772ce723cea41ad354070a67300ca946fc4f Joe Pegler <joepegler123@gmail.com> 1791287598 +0100	commit: fix: annotate chain id in zod schema map for CI tsc
+c6f9772ce723cea41ad354070a67300ca946fc4f fbe31e20cdc6063cee764a1f39b86f2ce0fc2fad Joe Pegler <joepegler123@gmail.com> 1791369230 +0100	commit: fix: require configure scope and depend on @zyfai/sdk 0.8.0
+fbe31e20cdc6063cee764a1f39b86f2ce0fc2fad b6e52360710b337189e0a752f0e13c8bd96484b9 Joe Pegler <joepegler123@gmail.com> 1791470686 +0100	merge origin/main: Merge made by the 'ort' strategy.

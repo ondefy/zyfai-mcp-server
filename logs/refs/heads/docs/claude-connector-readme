@@ -1,0 +1,6 @@
+0000000000000000000000000000000000000000 e8ea8b239419c346bcccf800f30a48e5ac34aa44 Joe Pegler <joepegler123@gmail.com> 1791109329 +0100	branch: Created from origin/main
+e8ea8b239419c346bcccf800f30a48e5ac34aa44 8c4d2702d43cfa54bf395098338d4228cf8ca0a8 Joe Pegler <joepegler123@gmail.com> 1791109331 +0100	commit: docs: point Claude setup at public MCP guide
+8c4d2702d43cfa54bf395098338d4228cf8ca0a8 40e28a2c47eff8fb712f0c7841952116f6d2b61b Joe Pegler <joepegler123@gmail.com> 1791109811 +0100	commit: feat: add wait_for_deposit_handover MCP tool
+40e28a2c47eff8fb712f0c7841952116f6d2b61b 28d12d41ed253dbb0511654e51cc5e85b3e206ac Joe Pegler <joepegler123@gmail.com> 1791109910 +0100	merge origin/main: Merge made by the 'ort' strategy.
+28d12d41ed253dbb0511654e51cc5e85b3e206ac a82be6d5a635cf9d562eba577554fadf8008255e Joe Pegler <joepegler123@gmail.com> 1791115131 +0100	commit: fix: update pnpm lockfile for @zyfai/sdk 0.5.0
+a82be6d5a635cf9d562eba577554fadf8008255e a347f7aa15312c44ee068320c13faac120990d3c Joe Pegler <joepegler123@gmail.com> 1791115189 +0100	commit: chore: bump MCP registry version to 1.1.0
