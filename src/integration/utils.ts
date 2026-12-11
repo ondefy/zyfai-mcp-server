@@ -562,7 +562,7 @@ export async function authorizeIntegrationMcpSession(
     .digest("base64url");
   const state = randomBytes(16).toString("hex");
   const resource = (
-    process.env.MCP_RESOURCE_URL?.trim() || "http://127.0.0.1:3005"
+    process.env.MCP_RESOURCE_URL?.trim() || "https://mcp.zyf.ai"
   ).replace(/\/$/, "");
   const authorizeUrl = new URL(`${executionApiUrl}/api/v1/oauth/authorize`);
   authorizeUrl.searchParams.set("response_type", "code");
