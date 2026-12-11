@@ -8,6 +8,7 @@ import { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { registerProtocolTools } from "./protocol.tools.js";
 import { registerUserDataTools } from "./user-data.tools.js";
 import { registerEarningsTools } from "./earnings.tools.js";
+import { registerRiskTools } from "./risk.tools.js";
 import { registerAgentTools } from "./agent.tools.js";
 import { registerAgentWriteTools } from "./agent-write.tools.js";
 import { config } from "../config/env.js";
@@ -30,4 +31,5 @@ export function registerAllTools(server: McpServer, zyfiApi: ZyfaiApiService) {
   }
   registerUserDataTools(server, zyfiApi);
   registerEarningsTools(server, zyfiApi);
+  registerRiskTools(server, zyfiApi);
 }
