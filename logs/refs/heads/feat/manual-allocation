@@ -1,0 +1,4 @@
+0000000000000000000000000000000000000000 41152443c7278d07f53acf0c86c939b1bdfb2307 Joe Pegler <joepegler123@gmail.com> 1792187740 +0100	branch: Created from origin/main
+41152443c7278d07f53acf0c86c939b1bdfb2307 37a53fbd11c09b778e2617f64b225efb8440f053 Joe Pegler <joepegler123@gmail.com> 1792224384 +0100	commit: feat: add manual allocation MCP tools
+37a53fbd11c09b778e2617f64b225efb8440f053 00c9f833037bc3b154ed2457b4231daba39027b9 Joe Pegler <joepegler123@gmail.com> 1794344614 +0000	revert: Revert "feat: add manual allocation MCP tools"
+00c9f833037bc3b154ed2457b4231daba39027b9 37a53fbd11c09b778e2617f64b225efb8440f053 Joe Pegler <joepegler123@gmail.com> 1794344619 +0000	reset: moving to origin/feat/manual-allocation

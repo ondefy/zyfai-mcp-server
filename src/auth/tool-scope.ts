@@ -44,6 +44,18 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   if (readTools.has(toolName)) {
     return "mcp:tools:read";
   }
+<<<<<<< HEAD
+  if (
+    toolName === "register_deposit" ||
+    toolName === "register_withdraw"
+  ) {
+    return "mcp:tools:write:deposit";
+  }
+  if (toolName === "prepare_deposit") {
+    return "mcp:tools:write:prepare-deposit";
+  }
+  if (toolName === "update_settings" || toolName === "set_strategy") {
+=======
   if (toolName === "prepare_deposit") {
     return "mcp:tools:write:prepare-deposit";
   }
@@ -56,6 +68,7 @@ export function requiredScopeForTool(toolName: string): string | undefined {
     toolName === "set_manual_allocation" ||
     toolName === "resume_opportunity_rebalance"
   ) {
+>>>>>>> origin/main
     return "mcp:tools:write:configure";
   }
   if (toolName === "withdraw") {
@@ -64,6 +77,7 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   return "mcp:tools:read";
 }
 
+// The in-app preparation scope is issued internally. External clients use deposit scope.
 const WRITE_TOOL_SCOPES = [
   "mcp:tools:write:configure",
   "mcp:tools:write:deposit",
@@ -123,7 +137,7 @@ export function collectToolsCallNames(body: unknown): string[] {
  */
 export function authorizeMcpRequestBody(
   body: unknown,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const toolNames = collectToolsCallNames(body);
   for (const toolName of toolNames) {
@@ -137,7 +151,7 @@ export function authorizeMcpRequestBody(
 
 export function authorizeMcpToolCall(
   toolName: string,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const required = requiredScopeForTool(toolName);
   if (!required) {
@@ -152,6 +166,21 @@ export function authorizeMcpToolCall(
     };
   }
   const scopes = auth.scope.split(/\s+/).filter(Boolean);
+  if (toolName === "prepare_deposit") {
+    if (
+      (auth.clientId === "zyfai-in-app" &&
+        scopes.includes("mcp:tools:write:prepare-deposit")) ||
+      scopes.includes("mcp:tools:write:deposit")
+    ) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      status: 403,
+      error: "insufficient_scope",
+      message: "Missing scope mcp:tools:write:prepare-deposit",
+    };
+  }
   if (toolName === "withdraw" || toolName === "register_withdraw") {
     if (
       scopes.includes("mcp:tools:write:withdraw") ||
@@ -190,3 +219,4 @@ export function authorizeMcpToolCall(
   }
   return { ok: true };
 }
+

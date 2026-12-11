@@ -1,0 +1,25 @@
+0000000000000000000000000000000000000000 300a252f36b725547e2887a3c7768e9dc1d4114b Joe Pegler <joepegler123@gmail.com> 1790766134 +0100	branch: Created from 300a252f36b725547e2887a3c7768e9dc1d4114b
+300a252f36b725547e2887a3c7768e9dc1d4114b 7db321320f55b67b0f69e5afbc7b3570d19095be Joe Pegler <joepegler123@gmail.com> 1790766147 +0100	commit: chore: add harness stipulations
+7db321320f55b67b0f69e5afbc7b3570d19095be 330de473d88b8557fa9ecff6728e5dcbc39ff36a Joe Pegler <joepegler123@gmail.com> 1790766808 +0100	commit: chore: update architecture
+330de473d88b8557fa9ecff6728e5dcbc39ff36a 507a38928fbd7582a1c16201b19de73cb833a66f Joe Pegler <joepegler123@gmail.com> 1790767360 +0100	commit: chore: readme clarity
+507a38928fbd7582a1c16201b19de73cb833a66f 19bbf9274e87a9a6c9e10d787bfae07ec0112fc4 Joe Pegler <joepegler123@gmail.com> 1790767756 +0100	commit: fix(ci): pin pnpm, lockfile, and build linked @zyfai/sdk in CI
+19bbf9274e87a9a6c9e10d787bfae07ec0112fc4 d92c5c165311db7c4102f52b6c7c3bd526ff3b9a Joe Pegler <joepegler123@gmail.com> 1790767868 +0100	commit: fix(ci): scope TypeScript compile to MCP sources only
+d92c5c165311db7c4102f52b6c7c3bd526ff3b9a 0885817faffe4a60f3daa9ea875bdb1851d4ca4e Joe Pegler <joepegler123@gmail.com> 1790767935 +0100	commit: fix(ci): checkout MCP and SDK as sibling directories
+0885817faffe4a60f3daa9ea875bdb1851d4ca4e 0340d9c1c40a0cefbddad2ad8b53a90c8088a7b4 Joe Pegler <joepegler123@gmail.com> 1790767972 +0100	commit: fix(ci): point pnpm setup at zyfai-mcp-server/package.json
+0340d9c1c40a0cefbddad2ad8b53a90c8088a7b4 893d668ccd66dec1209617e2955b55578b44f42b Joe Pegler <joepegler123@gmail.com> 1790785652 +0100	commit: chore: Set up Vitest integration test harness
+893d668ccd66dec1209617e2955b55578b44f42b 5c984232909aecb94febbcaa37171b75a9d909e0 Joe Pegler <joepegler123@gmail.com> 1790788862 +0100	commit: feat: Implement server-side MCP session management and per-user auth
+5c984232909aecb94febbcaa37171b75a9d909e0 d450cd24219d61cd94f0c73bc9c4ad615e4aa5c6 Joe Pegler <joepegler123@gmail.com> 1790798184 +0100	commit: chore: standards
+d450cd24219d61cd94f0c73bc9c4ad615e4aa5c6 f33d3dfca8853d95ebf20f4ef157e326b26e5ef9 Joe Pegler <joepegler123@gmail.com> 1790803055 +0100	commit: fix: validate optional MCP bearers and drop stdio
+f33d3dfca8853d95ebf20f4ef157e326b26e5ef9 b7f74097c8c87e25c57725be4c48a418f29410c4 Joe Pegler <joepegler123@gmail.com> 1790851072 +0100	commit (amend): fix: validate optional MCP bearers and drop stdio
+b7f74097c8c87e25c57725be4c48a418f29410c4 6418d16830d610cd5234e1612cbff77087ba359e Joe Pegler <joepegler123@gmail.com> 1790851207 +0100	commit: fix: wire MCP deposits to API enter intents and write OAuth metadata
+6418d16830d610cd5234e1612cbff77087ba359e f3dc2dce1330c849de91818f3aa38082f3963e6e Joe Pegler <joepegler123@gmail.com> 1790865566 +0100	commit: chore: unwork agent mandate
+f3dc2dce1330c849de91818f3aa38082f3963e6e 45b80d1b4eedd1cdb839be4cb0ab430a74878518 Joe Pegler <joepegler123@gmail.com> 1790870157 +0100	commit (amend): chore: unwork agent mandate
+45b80d1b4eedd1cdb839be4cb0ab430a74878518 4730174fa2bc6580446cbabfb8ea6ee50834ec9b Joe Pegler <joepegler123@gmail.com> 1790871661 +0100	commit: feat: name the chat on agent deposit signing links
+4730174fa2bc6580446cbabfb8ea6ee50834ec9b 78e88c80e28781f041ff0ba3f8007a1146704c94 Joe Pegler <joepegler123@gmail.com> 1790880636 +0100	commit: fix: commit enter intents only after deposit proof
+78e88c80e28781f041ff0ba3f8007a1146704c94 8d73818391f7dfb160a60b3ff63327296b9d3a80 Joe Pegler <joepegler123@gmail.com> 1790880658 +0100	commit: fix: avoid unpublished SDK enter intent status export
+8d73818391f7dfb160a60b3ff63327296b9d3a80 e79ca84d48022c627c0fa25156a1994cddc049df Joe Pegler <joepegler123@gmail.com> 1790888536 +0100	commit: fix: normalise local signing base URLs for agent deposit links
+e79ca84d48022c627c0fa25156a1994cddc049df d605514b27021df9139e994a52c37eae6dcafbe9 Joe Pegler <joepegler123@gmail.com> 1790889075 +0100	commit: feat: optional strategy on prepare_deposit
+d605514b27021df9139e994a52c37eae6dcafbe9 64c96d6efa888031042eb0d4c49bf74addb96847 Joe Pegler <joepegler123@gmail.com> 1790892737 +0100	commit: Align MCP writes with deposit intents and a scoped withdraw.
+64c96d6efa888031042eb0d4c49bf74addb96847 8b716846533ac95d42bf452c698c215e38d29a5c Joe Pegler <joepegler123@gmail.com> 1790895063 +0100	commit: feat: add register_withdraw and accept deposit scope for withdraw
+8b716846533ac95d42bf452c698c215e38d29a5c 8df1de16c156ddf51d5c1af700f7486ce9945eeb Joe Pegler <joepegler123@gmail.com> 1790933882 +0100	commit (amend): feat: add register_withdraw and accept deposit scope for withdraw
+8df1de16c156ddf51d5c1af700f7486ce9945eeb f7982eb2e2e57166ebe4d98b19efc3e51a01472b Joe Pegler <joepegler123@gmail.com> 1790934716 +0100	commit: chore: run unit tests in check and tighten tool scope defaults

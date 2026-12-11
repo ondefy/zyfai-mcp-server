@@ -110,7 +110,15 @@ export function registerAgentWriteTools(
     async ({ chainId, amount, asset, spendToken, spendChainId }) => {
       try {
         requireAuthForTool();
+<<<<<<< HEAD
+        if (
+          !(requireMcpAuth().clientId === "zyfai-in-app" &&
+            scopeIncludes("mcp:tools:write:prepare-deposit")) &&
+          !scopeIncludes("mcp:tools:write:deposit")
+        ) {
+=======
         if (!scopeAllowsPrepareDeposit()) {
+>>>>>>> origin/main
           return toolError("Missing scope mcp:tools:write:prepare-deposit");
         }
         const eoa = authenticatedEoa();
@@ -414,6 +422,8 @@ export function registerAgentWriteTools(
   );
 }
 
+<<<<<<< HEAD
+=======
 const manualAssetTypeSchema = z.enum([
   "usdc",
   "eth",
@@ -446,3 +456,4 @@ export const setManualAllocationSchema = {
 export const resumeOpportunityRebalanceSchema = {
   assetType: manualAssetTypeSchema,
 };
+>>>>>>> origin/main

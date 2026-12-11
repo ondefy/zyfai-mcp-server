@@ -1,0 +1,6 @@
+[core]
+	worktree = ../../../zyfai-mcp-server
+	sparseCheckout = false
+	sparseCheckoutCone = false
+[index]
+	sparse = false

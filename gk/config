@@ -1,0 +1,47 @@
+[branch "chore/harness_work"]
+	gk-last-accessed = 2026-10-02T09:54:27.276Z
+	gk-last-modified = 2026-10-02T09:54:27.276Z
+[branch "main"]
+	gk-last-accessed = 2026-12-09T01:15:35.301Z
+	gk-last-modified = 2026-12-09T00:55:20.658Z
+[branch "chore/sdk-0-4-1"]
+	gk-last-accessed = 2026-10-04T07:46:48.860Z
+[branch "chore/mcp-registry-1-0-1"]
+	gk-last-accessed = 2026-10-04T07:52:58.904Z
+	gk-last-modified = 2026-10-04T07:53:05.890Z
+[branch "docs/deposit-handover-description"]
+	gk-last-accessed = 2026-10-04T13:20:02.165Z
+	gk-last-modified = 2026-10-04T13:20:02.165Z
+[branch "chore/scrip_hardening"]
+	gk-last-accessed = 2026-10-04T14:24:13.325Z
+	gk-last-modified = 2026-10-04T14:24:13.325Z
+[branch "feat/mcp-strategy-auto-protocols"]
+	gk-last-accessed = 2026-10-07T10:34:21.536Z
+[branch "feat/withdrawal_lifecycle"]
+	gk-last-accessed = 2026-10-15T19:40:47.889Z
+	gk-last-modified = 2026-10-12T14:03:41.356Z
+[branch "feat/manual-allocation"]
+	gk-last-accessed = 2026-10-17T10:48:31.724Z
+	gk-last-modified = 2026-10-17T10:48:31.724Z
+[branch "feat/swap-deposit"]
+	gk-last-accessed = 2026-10-20T10:45:11.530Z
+	gk-last-modified = 2026-10-20T10:48:27.246Z
+[branch "fix/node-security"]
+	gk-last-accessed = 2026-10-23T15:05:27.062Z
+[branch "feat/strategy-rename-tokens"]
+	gk-last-accessed = 2026-11-04T11:53:57.522Z
+	gk-last-modified = 2026-11-04T11:53:57.522Z
+[branch "feat/127-telegram-mcp-interactive-bot"]
+	gk-last-accessed = 2026-11-10T20:49:25.139Z
+	gk-last-modified = 2026-11-10T20:49:25.139Z
+[branch "feat/strategy_rename"]
+	gk-last-accessed = 2026-11-14T22:15:18.851Z
+	gk-last-modified = 2026-11-10T21:09:44.858Z
+[branch "feat/181-in-app-mcp-chat"]
+	gk-last-accessed = 2026-11-29T11:44:12.550Z
+	gk-last-modified = 2026-11-27T12:05:36.133Z
+[branch "docs/directory-listing-copy"]
+	gk-last-accessed = 2026-12-07T10:10:53.441Z
+[branch "fix/prepare-deposit-tool-scope"]
+	gk-last-accessed = 2026-12-08T20:38:19.517Z
+	gk-last-modified = 2026-12-08T12:55:18.748Z

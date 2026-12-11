@@ -1,0 +1,2 @@
+0000000000000000000000000000000000000000 c91ffa6d9252aa7687b26bd8376dfac02ba3454a Joe Pegler <joepegler123@gmail.com> 1796734365 +0000	branch: Created from HEAD
+c91ffa6d9252aa7687b26bd8376dfac02ba3454a 2efc7e29b94ea3086cddc05684ca8068a345464f Joe Pegler <joepegler123@gmail.com> 1796734400 +0000	commit: fix(tools): allow Bip scope in prepare_deposit handler

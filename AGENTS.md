@@ -126,6 +126,10 @@ pnpm run reload-env       # after .env-only edits (no git pull)
 
 Repo overview: [`README.md`](README.md). Public tool list, auth, and client setup: [docs.zyf.ai MCP guide](https://docs.zyf.ai/docs/sdk/mcp-server). Post-deploy QA in Cursor: [`docs/cursor-release-gate.md`](docs/cursor-release-gate.md) (workspace `.cursor/mcp.json` → `zyfai-mcp-server.prod` / `.local`).
 
+## Bip
+
+For the first-party companion, read [Bip integration](docs/bip.md). Use Bip as the visible name and preserve the preparation-only permission boundary.
+
 ## Task completion
 
 1. Change tools or SDK calls → run `pnpm run check`.

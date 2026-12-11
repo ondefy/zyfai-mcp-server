@@ -1,0 +1,5 @@
+docs: set Grok directory listing name and description
+
+The directory reads displayName and description from plugin.json.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
