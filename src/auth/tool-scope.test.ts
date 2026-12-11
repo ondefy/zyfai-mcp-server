@@ -16,6 +16,26 @@ describe("authorizeMcpToolCall", () => {
     expect(authorizeMcpToolCall("get-available-protocols", undefined)).toEqual({
       ok: true,
     });
+    for (const toolName of [
+      "list_opportunities",
+      "get_pool_status",
+      "get_pool_risk",
+      "get_strategy_risk",
+      "get_pool_risk_metrics",
+      "get_risk_events",
+    ]) {
+      expect(authorizeMcpToolCall(toolName, undefined)).toEqual({ ok: true });
+    }
+  });
+
+  it("requires a session for position risk", () => {
+    expect(authorizeMcpToolCall("get_position_risk", undefined)).toMatchObject({
+      ok: false,
+      status: 401,
+    });
+    expect(
+      authorizeMcpToolCall("get_position_risk", { scope: "mcp:tools:read" }),
+    ).toEqual({ ok: true });
   });
 
   it("returns 401 for protected tools without a session", () => {
