@@ -6,6 +6,12 @@ const PUBLIC_TOOLS = new Set([
   "find_opportunities",
   "compare_opportunities",
   "get-available-protocols",
+  "list_opportunities",
+  "get_pool_status",
+  "get_pool_risk",
+  "get_strategy_risk",
+  "get_pool_risk_metrics",
+  "get_risk_events",
 ]);
 
 export type McpToolCallAuth =
