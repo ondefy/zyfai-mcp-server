@@ -63,6 +63,7 @@ describe("authorizeMcpToolCall", () => {
   it("advertises write scopes only when write tools are enabled", () => {
     expect(protectedResourceScopes(false)).toEqual(["mcp:tools:read"]);
     expect(protectedResourceScopes(true)).toContain("mcp:tools:write:deposit");
+    expect(protectedResourceScopes(true)).not.toContain("mcp:tools:write:prepare-deposit");
     expect(protectedResourceScopes(true)).toContain("mcp:tools:write:withdraw");
     expect(protectedResourceScopes(true)).not.toContain("mcp:tools:write");
   });
@@ -114,19 +115,39 @@ describe("authorizeMcpToolCall", () => {
     ).toEqual({ ok: true });
   });
 
-  it("allows prepare_deposit with prepare-only scope (Bip in-app token)", () => {
-    const bipScope = "mcp:tools:read mcp:tools:write:prepare-deposit";
-    expect(authorizeMcpToolCall("prepare_deposit", { scope: bipScope })).toEqual(
-      { ok: true },
-    );
+  it("limits the in-app preparation scope to prepare_deposit", () => {
+    const auth = {
+      clientId: "zyfai-in-app",
+      scope: "mcp:tools:read mcp:tools:write:prepare-deposit",
+    };
+    expect(authorizeMcpToolCall("prepare_deposit", auth)).toEqual({ ok: true });
+    for (const name of [
+      "register_deposit",
+      "withdraw",
+      "register_withdraw",
+      "update_settings",
+    ]) {
+      expect(authorizeMcpToolCall(name, auth)).toMatchObject({
+        ok: false,
+        status: 403,
+        error: "insufficient_scope",
+      });
+    }
+  });
+
+  it("does not offer a first-party-only scope to external OAuth clients", () => {
     expect(
-      authorizeMcpToolCall("register_deposit", { scope: bipScope }),
-    ).toMatchObject({
-      ok: false,
-      status: 403,
-      error: "insufficient_scope",
-      message: "Missing scope mcp:tools:write:deposit",
-    });
+      authorizeMcpToolCall("prepare_deposit", {
+        clientId: "external-client",
+        scope: "mcp:tools:read mcp:tools:write:prepare-deposit",
+      }),
+    ).toMatchObject({ ok: false, status: 403 });
+    expect(
+      authorizeMcpToolCall("prepare_deposit", {
+        clientId: "external-client",
+        scope: "mcp:tools:read mcp:tools:write:deposit",
+      }),
+    ).toEqual({ ok: true });
   });
 
   it("requires read scope for deposit and withdraw lifecycle tools", () => {
@@ -231,8 +252,10 @@ describe("authorizeMcpRequestBody", () => {
   it("allows prepare_deposit in a batch with Bip prepare-only scope", () => {
     expect(
       authorizeMcpRequestBody([toolsCall("prepare_deposit")], {
+        clientId: "zyfai-in-app",
         scope: "mcp:tools:read mcp:tools:write:prepare-deposit",
       }),
     ).toEqual({ ok: true });
   });
 });
+
