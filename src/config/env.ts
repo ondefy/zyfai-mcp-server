@@ -67,6 +67,9 @@ export const config = {
     process.env.MCP_WRITE_TOOLS_ENABLED === "1" ||
     process.env.MCP_WRITE_TOOLS_ENABLED === "true",
 
+  /** Opt in only after the SDK release and matching web carry feature are available. */
+  mcpCarryToolsEnabled: process.env.MCP_CARRY_TOOLS_ENABLED === "true" || process.env.MCP_CARRY_TOOLS_ENABLED === "1",
+
   /** Legacy catalog tool for integration tests only. */
   mcpRegisterLegacyProtocolTools:
     process.env.MCP_REGISTER_LEGACY_PROTOCOL_TOOLS === "1" ||
