@@ -10,6 +10,40 @@ import {
   type SDKConfig,
   type SupportedChainId,
 } from "@zyfai/sdk";
+
+declare module "@zyfai/sdk" {
+  interface ZyfaiSDK {
+    setManualAllocation(request: {
+      assetType: string;
+      targets: {
+        chainId: number;
+        protocolId: string;
+        pool: string;
+        weightBps: number;
+      }[];
+    }): Promise<{ success: true }>;
+    resumeOpportunityRebalance(request: {
+      assetType: string;
+    }): Promise<{ success: true }>;
+    getAdvancedPoolStatus(chainId?: number, asset?: string): Promise<unknown>;
+    getPoolRisk(options?: {
+      chainId?: number;
+      strategy?: "safe" | "degen";
+      driftOnly?: boolean;
+    }): Promise<{
+      summary?: unknown;
+      updated_at?: string;
+      pools?: Array<Record<string, unknown>>;
+    }>;
+    getStrategyRiskMetrics(days?: number, riskFreeRate?: number): Promise<unknown>;
+    getPoolRiskMetrics(params: {
+      chainId: number;
+      protocolName: string;
+      poolName: string;
+    }): Promise<unknown>;
+    getRecentRiskEvents(options?: { since?: string; type?: string }): Promise<unknown>;
+  }
+}
 import type {
   CustomizationConfig,
   SimulateBestPositionsParams,
@@ -79,6 +113,70 @@ export class ZyfaiApiService {
 
   async getCarryOpportunities(params: { ltv: number; strategy: CarryStrategy }) {
     return discoverCarry(this.getPublicSDK(), params);
+  }
+
+  async listOpportunities(params: {
+    strategy: "conservative" | "balanced" | "advanced";
+    chainId?: SupportedChainId;
+    token?: string;
+  }) {
+    const sdk = this.getPublicSDK();
+    if (params.strategy === "balanced") {
+      return sdk.getBalancedOpportunities(params.chainId, params.token, "live");
+    }
+    if (params.strategy === "advanced") {
+      return sdk.getAdvancedOpportunities(params.chainId, params.token, "live");
+    }
+    return sdk.getConservativeOpportunities(params.chainId, params.token, "live");
+  }
+
+  async getPoolStatus(params: {
+    strategy: "conservative" | "balanced" | "advanced";
+    chainId?: SupportedChainId;
+    token?: string;
+  }) {
+    const sdk = this.getPublicSDK();
+    if (params.strategy === "balanced") {
+      return sdk.getAggressivePoolStatus(params.chainId, params.token);
+    }
+    if (params.strategy === "advanced") {
+      return sdk.getAdvancedPoolStatus(params.chainId, params.token);
+    }
+    return sdk.getConservativePoolStatus(params.chainId, params.token);
+  }
+
+  async getPoolRisk(params?: {
+    chainId?: SupportedChainId;
+    strategy?: "conservative" | "balanced";
+    driftOnly?: boolean;
+  }) {
+    const strategy =
+      params?.strategy === "conservative"
+        ? "safe"
+        : params?.strategy === "balanced"
+          ? "degen"
+          : undefined;
+    return this.getPublicSDK().getPoolRisk({
+      chainId: params?.chainId,
+      strategy,
+      driftOnly: params?.driftOnly,
+    });
+  }
+
+  async getStrategyRiskMetrics(days?: number, riskFreeRate?: number) {
+    return this.getPublicSDK().getStrategyRiskMetrics(days, riskFreeRate);
+  }
+
+  async getPoolRiskMetrics(params: {
+    chainId: SupportedChainId;
+    protocolName: string;
+    poolName: string;
+  }) {
+    return this.getPublicSDK().getPoolRiskMetrics(params);
+  }
+
+  async getRecentRiskEvents(options?: { since?: string; type?: string }) {
+    return this.getPublicSDK().getRecentRiskEvents(options);
   }
 
   // --- Authenticated reads ---
@@ -293,6 +391,24 @@ export class ZyfaiApiService {
   async getAssetTypeSettings() {
     const sdk = await this.sdkForUserScoped();
     return sdk.getAssetTypeSettings();
+  }
+
+  async setManualAllocation(request: {
+    assetType: string;
+    targets: {
+      chainId: number;
+      protocolId: string;
+      pool: string;
+      weightBps: number;
+    }[];
+  }) {
+    const sdk = await this.sdkForUserScoped();
+    return sdk.setManualAllocation(request);
+  }
+
+  async resumeOpportunityRebalance(assetType: string) {
+    const sdk = await this.sdkForUserScoped();
+    return sdk.resumeOpportunityRebalance({ assetType });
   }
 
   async getAgentDepositIntentStatus(actionId: string) {

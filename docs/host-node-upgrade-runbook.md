@@ -43,19 +43,27 @@ PM2_HOME=/home/deploy/.pm2 pm2 update
 
 ## 4. Reload MCP only
 
-Prefer a normal release (pull + build + restart with clean env):
+**`.env` changed (secrets, URLs):** restart from disk, not from your shell:
+
+```bash
+cd /apps/zyfai-mcp-server
+pnpm run reload-env
+```
+
+Full code deploy (pull + build + same env reload):
 
 ```bash
 cd /apps/zyfai-mcp-server
 pnpm run release
 ```
 
-Toolchain-only (no pull):
+If `git pull` needs the `deploy` user and `sudo -u deploy` is blocked, sync the tree as `deploy`, then:
 
 ```bash
-PM2_HOME=/home/deploy/.pm2 pm2 restart zyfai-mcp-server --update-env
-PM2_HOME=/home/deploy/.pm2 pm2 save
+GIT_SKIP_PULL=1 pnpm run release
 ```
+
+Do **not** use bare `pm2 restart --update-env` after editing `.env`. PM2 can keep stale values that override dotenv at runtime.
 
 ## 5. Verify
 
