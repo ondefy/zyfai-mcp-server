@@ -22,6 +22,7 @@ describe("Bip MCP tools", () => {
   };
   const partial = { completed: 0, unavailable: 1, reviews: [{ agent: "anchor", status: "unavailable" }] };
   const api = {
+    chatWithBip: vi.fn().mockResolvedValue({ turnId: "turn-1", text: "Reviewed", activity: [], missingFields: [] }),
     listBipAgents: vi.fn().mockResolvedValue({ agents: [{ id: "anchor" }] }),
     consultBipSpecialist: vi.fn().mockResolvedValue(partial),
     reviewBipThesis: vi.fn().mockResolvedValue(partial),
@@ -31,7 +32,7 @@ describe("Bip MCP tools", () => {
     vi.clearAllMocks();
     handlers.clear();
     schemas.clear();
-    registerBipTools(server as unknown as McpServer, api as unknown as ZyfaiApiService);
+    registerBipTools(server as unknown as McpServer, api as unknown as ZyfaiApiService, true);
   });
 
   it("passes structured results and partial reviews through without inventing a score", async () => {
@@ -43,6 +44,21 @@ describe("Bip MCP tools", () => {
     expect(api.listBipAgents).toHaveBeenCalledWith();
     expect(api.consultBipSpecialist).toHaveBeenCalledWith({ agent: "anchor", ...thesis });
     expect(api.reviewBipThesis).toHaveBeenCalledWith(thesis);
+  });
+
+  it("uses the read-only chat adapter, with bounded history and no owner override", async () => {
+    const chat = { message: "Review risk", history: [{ role: "user", text: "My portfolio" }] };
+    expect(await runWithMcpAuth(auth, () => handlers.get("bip_chat")!(chat))).toMatchObject({
+      structuredContent: { turnId: "turn-1", text: "Reviewed" },
+    });
+    expect(api.chatWithBip).toHaveBeenCalledWith(chat);
+  });
+
+  it("retains specialist registration with an older SDK", () => {
+    handlers.clear();
+    registerBipTools(server as unknown as McpServer, api as unknown as ZyfaiApiService, false);
+    expect(handlers.has("bip_chat")).toBe(false);
+    expect(handlers.has("bip_list_agents")).toBe(true);
   });
 
   it("does not accept an owner override or simulation mode", () => {
@@ -58,6 +74,7 @@ describe("Bip MCP tools", () => {
       expect(await handler(thesis)).toMatchObject({ isError: true });
       expect(await runWithMcpAuth({ ...auth, scope: "mcp:tools:write:deposit" }, () => handler(thesis))).toMatchObject({ isError: true });
     }
+    expect(api.chatWithBip).not.toHaveBeenCalled();
     expect(api.listBipAgents).not.toHaveBeenCalled();
     expect(api.consultBipSpecialist).not.toHaveBeenCalled();
     expect(api.reviewBipThesis).not.toHaveBeenCalled();

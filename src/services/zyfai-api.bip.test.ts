@@ -28,6 +28,7 @@ describe("ZyfaiApiService Bip adapter", () => {
   it("resolves the authenticated SDK per request, and fails closed before SDK exchange without permission", async () => {
     const service = new ZyfaiApiService();
     const bip = {
+      chat: vi.fn().mockResolvedValue({ turnId: "chat-1" }),
       listAgents: vi.fn().mockResolvedValue({ agents: [] }),
       consultSpecialist: vi.fn().mockResolvedValue({ completed: 1 }),
       reviewThesis: vi.fn().mockResolvedValue({ completed: 5 }),
@@ -37,14 +38,24 @@ describe("ZyfaiApiService Bip adapter", () => {
     await expect(runWithMcpAuth({ ...auth, scope: "mcp:tools:write:deposit" }, () => service.listBipAgents())).rejects.toThrow("Missing scope");
     expect(getSdk).not.toHaveBeenCalled();
     await runWithMcpAuth(auth, async () => {
+      await service.chatWithBip({ message: "Review risk" });
       await service.listBipAgents();
       await service.consultBipSpecialist({ agent: "anchor", ...thesis });
       await service.reviewBipThesis(thesis);
     });
-    expect(getSdk).toHaveBeenCalledTimes(3);
+    expect(getSdk).toHaveBeenCalledTimes(4);
+    expect(bip.chat).toHaveBeenCalledWith({ message: "Review risk" });
     expect(bip.listAgents).toHaveBeenCalledWith();
     expect(bip.consultSpecialist).toHaveBeenCalledWith({ agent: "anchor", ...thesis });
     expect(bip.reviewThesis).toHaveBeenCalledWith(thesis);
+  });
+
+  it("does not use a public fallback when an older specialist SDK lacks chat", async () => {
+    const service = new ZyfaiApiService();
+    const bip = { listAgents: vi.fn(), consultSpecialist: vi.fn(), reviewThesis: vi.fn() };
+    vi.spyOn(service, "getAuthenticatedSDK").mockResolvedValue({ bip } as never);
+    await expect(runWithMcpAuth(auth, () => service.chatWithBip({ message: "Risk" })))
+      .rejects.toThrow("Bip chat SDK capability is unavailable");
   });
 
   it("does not fall back to a public SDK or HTTP call when the installed SDK has no Bip methods", async () => {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
-import type { ZyfaiApiService } from "../services/zyfai-api.service.js";
+import { supportsBipChatSdk, type ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
 
@@ -34,7 +34,25 @@ async function readBip(run: () => Promise<unknown>) {
 }
 
 /** Read-only, authenticated wrappers; all intelligence stays in zyfai-api. */
-export function registerBipTools(server: McpServer, api: ZyfaiApiService) {
+export function registerBipTools(
+  server: McpServer, api: ZyfaiApiService, includeChat = supportsBipChatSdk(),
+) {
+  if (includeChat) {
+    server.tool(
+      "bip_chat",
+      "Talk to the same Bip coordinator and specialist crew used by Zyfai's frontend. Read-only: never prepares signing intents or executes transactions. For write actions, use the separate authorised tools. Requires an approved authenticated wallet.",
+      {
+        message: z.string().trim().min(1).max(2000),
+        history: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          text: z.string().max(2000),
+        })).max(10).optional().describe("Prior conversation; never include credentials or signing tickets"),
+        clientCorrelationId: z.string().max(64).optional(),
+      },
+      READ_TOOL_ANNOTATIONS,
+      async (input) => readBip(() => api.chatWithBip(input)),
+    );
+  }
   server.tool(
     "bip_list_agents",
     "Discover the available read-only Bip specialists and their roles. Requires an approved authenticated wallet.",
