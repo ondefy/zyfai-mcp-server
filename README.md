@@ -170,3 +170,9 @@ This public server is separate from `zyf-knowledge-mcp`, Zyfai's internal code a
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Bip's authenticated specialist tools are documented in the
+[MCP guide](https://docs.zyf.ai/docs/sdk/mcp-server). They require a released SDK
+with `sdk.bip` and the matching API endpoints. Before that SDK release is
+installed, these tools are not listed. They require the existing read scope
+and an approved Bip wallet; the write-tool setting has no effect on them.

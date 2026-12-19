@@ -1,0 +1,72 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { runWithMcpAuth } from "../auth/request-context.js";
+import type { ZyfaiApiService } from "../services/zyfai-api.service.js";
+import { registerBipTools } from "./bip.tools.js";
+
+const auth = {
+  userId: "owner-id", eoa: "0x1111111111111111111111111111111111111111",
+  scope: "mcp:tools:read", sessionId: "session", clientId: "client",
+  mcpAccessToken: "test-token",
+};
+
+describe("Bip MCP tools", () => {
+  const handlers = new Map<string, (...args: any[]) => Promise<any>>();
+  const schemas = new Map<string, Record<string, any>>();
+  const server = {
+    tool: vi.fn((name, _description, schema, annotations, handler) => {
+      schemas.set(name, schema);
+      handlers.set(name, handler);
+      expect(annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    }),
+  };
+  const partial = { completed: 0, unavailable: 1, reviews: [{ agent: "anchor", status: "unavailable" }] };
+  const api = {
+    listBipAgents: vi.fn().mockResolvedValue({ agents: [{ id: "anchor" }] }),
+    consultBipSpecialist: vi.fn().mockResolvedValue(partial),
+    reviewBipThesis: vi.fn().mockResolvedValue(partial),
+  };
+  const thesis = { proposal: "Review vault exposure", horizon: "30 days" };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    handlers.clear();
+    schemas.clear();
+    registerBipTools(server as unknown as McpServer, api as unknown as ZyfaiApiService);
+  });
+
+  it("passes structured results and partial reviews through without inventing a score", async () => {
+    await runWithMcpAuth(auth, async () => {
+      expect(await handlers.get("bip_list_agents")!()).toMatchObject({ structuredContent: { agents: [{ id: "anchor" }] } });
+      expect(await handlers.get("bip_consult_specialist")!({ agent: "anchor", ...thesis })).toMatchObject({ structuredContent: partial });
+      expect(await handlers.get("bip_review_thesis")!(thesis)).toMatchObject({ structuredContent: partial });
+    });
+    expect(api.listBipAgents).toHaveBeenCalledWith();
+    expect(api.consultBipSpecialist).toHaveBeenCalledWith({ agent: "anchor", ...thesis });
+    expect(api.reviewBipThesis).toHaveBeenCalledWith(thesis);
+  });
+
+  it("does not accept an owner override or simulation mode", () => {
+    for (const schema of schemas.values()) {
+      expect(schema).not.toHaveProperty("userAddress");
+      expect(schema).not.toHaveProperty("walletAddress");
+      expect(schema).not.toHaveProperty("simulation");
+    }
+  });
+
+  it("fails closed for missing session or read scope before calling the SDK", async () => {
+    for (const handler of handlers.values()) {
+      expect(await handler(thesis)).toMatchObject({ isError: true });
+      expect(await runWithMcpAuth({ ...auth, scope: "mcp:tools:write:deposit" }, () => handler(thesis))).toMatchObject({ isError: true });
+    }
+    expect(api.listBipAgents).not.toHaveBeenCalled();
+    expect(api.consultBipSpecialist).not.toHaveBeenCalled();
+    expect(api.reviewBipThesis).not.toHaveBeenCalled();
+  });
+
+  it("does not expose raw provider errors to the MCP host", async () => {
+    api.reviewBipThesis.mockRejectedValueOnce(new Error("internal-secret"));
+    const response = await runWithMcpAuth(auth, () => handlers.get("bip_review_thesis")!(thesis));
+    expect(response).toMatchObject({ isError: true });
+    expect(JSON.stringify(response)).not.toContain("internal-secret");
+  });
+});

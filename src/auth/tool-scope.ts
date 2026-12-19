@@ -29,6 +29,9 @@ export function requiredScopeForTool(toolName: string): string | undefined {
     return undefined;
   }
   const readTools = new Set([
+    "bip_list_agents",
+    "bip_consult_specialist",
+    "bip_review_thesis",
     "get_account",
     "get_portfolio",
     "get_positions",
