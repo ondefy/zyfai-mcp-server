@@ -243,3 +243,11 @@ describe("MCP opportunity tools enforce availability and partner eligibility", (
     ]);
   });
 });
+
+describe("isAvailableOpportunity status contract", () => {
+  it("treats a missing or non-live status as unavailable", () => {
+    expect(isAvailableOpportunity({ poolName: "p" })).toBe(false);
+    expect(isAvailableOpportunity({ poolName: "p", status: "not_live" })).toBe(false);
+    expect(isAvailableOpportunity({ poolName: "p", status: " Live " })).toBe(true);
+  });
+});

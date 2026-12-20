@@ -86,4 +86,53 @@ describe("Bip MCP tools", () => {
     expect(response).toMatchObject({ isError: true });
     expect(JSON.stringify(response)).not.toContain("internal-secret");
   });
+
+  it("forwards backend progress events as MCP notifications/progress when progressToken is supplied", async () => {
+    const sendNotification = vi.fn().mockResolvedValue(undefined);
+    api.reviewBipThesis.mockImplementationOnce(async (_input: unknown, options?: { onProgress?: (event: any) => void }) => {
+      options?.onProgress?.({
+        type: "progress",
+        step: 1,
+        total: 5,
+        phase: "specialists",
+        label: "Consulting Scout, Flux, Pulse, Anchor, and Jinx…",
+      });
+      options?.onProgress?.({
+        type: "progress",
+        step: 2,
+        total: 5,
+        phase: "specialists",
+        label: "Waiting on Jinx (4/5 done)…",
+      });
+      return partial;
+    });
+
+    const response = await runWithMcpAuth(auth, () =>
+      handlers.get("bip_review_thesis")!(thesis, {
+        _meta: { progressToken: "tok-42" },
+        sendNotification,
+      }),
+    );
+
+    expect(response).toMatchObject({ structuredContent: partial });
+    expect(sendNotification).toHaveBeenCalledTimes(2);
+    expect(sendNotification).toHaveBeenNthCalledWith(1, {
+      method: "notifications/progress",
+      params: {
+        progressToken: "tok-42",
+        progress: 1,
+        total: 5,
+        message: "Consulting Scout, Flux, Pulse, Anchor, and Jinx…",
+      },
+    });
+    expect(sendNotification).toHaveBeenNthCalledWith(2, {
+      method: "notifications/progress",
+      params: {
+        progressToken: "tok-42",
+        progress: 2,
+        total: 5,
+        message: "Waiting on Jinx (4/5 done)…",
+      },
+    });
+  });
 });

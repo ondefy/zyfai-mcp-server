@@ -56,6 +56,7 @@ import { DEFAULT_PARTNER_RESERVED_POOLS, onlyPartnerAllowedLiveOpportunities, on
 import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
 import { getMcpAuth, requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
+import { streamBipEndpoint, type BipStreamOptions } from "./bip-stream.js";
 
 // Compatibility bridge while the SDK capability release is pending. The server
 // keeps its current frozen lockfile and does not advertise unavailable tools.
@@ -136,7 +137,31 @@ export class ZyfaiApiService {
     return bip;
   }
 
-  async chatWithBip(input: BipChatInput) {
+  private async streamBipIfRequested<T>(
+    path: string,
+    body: unknown,
+    options?: BipStreamOptions,
+  ): Promise<{ supported: true; result: T } | { supported: false }> {
+    if (!options?.onProgress) return { supported: false };
+    const auth = requireMcpAuth();
+    if (!scopeIncludes("mcp:tools:read")) {
+      throw new Error("Missing scope mcp:tools:read");
+    }
+    const accessToken = await exchangeMcpSessionCredential(auth.mcpAccessToken);
+    const baseUrl = config.executionApiUrl ?? getExecutionApiBaseUrl(config.backendEnvironment);
+    return streamBipEndpoint<T>({
+      baseUrl,
+      path,
+      accessToken,
+      body,
+      signal: options.signal,
+      onProgress: options.onProgress,
+    });
+  }
+
+  async chatWithBip(input: BipChatInput, options?: BipStreamOptions) {
+    const streamed = await this.streamBipIfRequested("/api/v1/bip/turn/stream", input, options);
+    if (streamed.supported) return streamed.result;
     const bip = await this.bipForUser();
     if (typeof bip.chat !== "function") {
       throw new Error("Bip chat SDK capability is unavailable");
@@ -148,11 +173,15 @@ export class ZyfaiApiService {
     return (await this.bipForUser()).listAgents();
   }
 
-  async consultBipSpecialist(input: BipConsultInput) {
+  async consultBipSpecialist(input: BipConsultInput, options?: BipStreamOptions) {
+    const streamed = await this.streamBipIfRequested("/api/v1/bip/consult/stream", input, options);
+    if (streamed.supported) return streamed.result;
     return (await this.bipForUser()).consultSpecialist(input);
   }
 
-  async reviewBipThesis(input: BipThesisInput) {
+  async reviewBipThesis(input: BipThesisInput, options?: BipStreamOptions) {
+    const streamed = await this.streamBipIfRequested("/api/v1/bip/review-thesis/stream", input, options);
+    if (streamed.supported) return streamed.result;
     return (await this.bipForUser()).reviewThesis(input);
   }
 
