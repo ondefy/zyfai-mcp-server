@@ -4,11 +4,12 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZyfaiApiService } from "../services/zyfai-api.service.js";
+import { ZyfaiApiService, supportsBipSdk } from "../services/zyfai-api.service.js";
 import { registerProtocolTools } from "./protocol.tools.js";
 import { registerUserDataTools } from "./user-data.tools.js";
 import { registerEarningsTools } from "./earnings.tools.js";
 import { registerRiskTools } from "./risk.tools.js";
+import { registerBipTools } from "./bip.tools.js";
 import { registerAgentTools } from "./agent.tools.js";
 import { registerAgentWriteTools } from "./agent-write.tools.js";
 import { config } from "../config/env.js";
@@ -24,6 +25,7 @@ import { registerCarryTools } from "./carry.tools.js";
  */
 export function registerAllTools(server: McpServer, zyfiApi: ZyfaiApiService) {
   registerAgentTools(server, zyfiApi);
+  if (supportsBipSdk()) registerBipTools(server, zyfiApi);
   if (config.mcpCarryToolsEnabled) registerCarryTools(server, zyfiApi);
   if (config.mcpWriteToolsEnabled) {
     registerAgentWriteTools(server, zyfiApi);

@@ -171,6 +171,17 @@ This public server is separate from `zyf-knowledge-mcp`, Zyfai's internal code a
 
 MIT — see [LICENSE](LICENSE).
 
+The `bip_chat` tool connects external hosts to the same read-only Bip
+coordinator used by the Zyfai web app. It requires the SDK chat capability
+release and the matching backend endpoint; versions with only specialist support
+continue to advertise those tools. Chat never creates a signing intent or
+executes a transaction. The existing authorised write tools remain separate.
+
+Bip's authenticated specialist tools are documented in the
+[MCP guide](https://docs.zyf.ai/docs/sdk/mcp-server). They require a released SDK
+with `sdk.bip` and the matching API endpoints. Before that SDK release is
+installed, these tools are not listed. They require the existing read scope
+and an approved Bip wallet; the write-tool setting has no effect on them.
 
 ### Carry trade (opt-in preview)
 

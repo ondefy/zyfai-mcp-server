@@ -28,6 +28,14 @@ describe("authorizeMcpToolCall", () => {
     }
   });
 
+  it("requires the read scope for every Bip capability, even when writes are enabled", () => {
+    for (const name of ["bip_list_agents", "bip_consult_specialist", "bip_review_thesis"]) {
+      expect(authorizeMcpToolCall(name, undefined)).toMatchObject({ ok: false, status: 401 });
+      expect(authorizeMcpToolCall(name, { scope: "mcp:tools:write:deposit" })).toMatchObject({ ok: false, status: 403 });
+      expect(authorizeMcpToolCall(name, { scope: "mcp:tools:read" })).toEqual({ ok: true });
+    }
+  });
+
   it("requires a session for position risk", () => {
     expect(authorizeMcpToolCall("get_position_risk", undefined)).toMatchObject({
       ok: false,

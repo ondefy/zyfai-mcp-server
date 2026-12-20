@@ -54,7 +54,41 @@ import type {
 import { config } from "../config/env.js";
 import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
-import { requireMcpAuth } from "../auth/request-context.js";
+import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
+
+// Compatibility bridge while the SDK capability release is pending. The server
+// keeps its current frozen lockfile and does not advertise unavailable tools.
+type BipChatInput = {
+  message: string;
+  history?: { role: "user" | "assistant"; text: string }[];
+  clientCorrelationId?: string;
+};
+type BipThesisInput = { proposal: string; horizon: string; entryDate?: string | null };
+type BipConsultInput = BipThesisInput & { agent: string };
+type BipSdkCapabilities = {
+  chat?(input: BipChatInput): Promise<unknown>;
+  listAgents(): Promise<unknown>;
+  consultSpecialist(input: BipConsultInput): Promise<unknown>;
+  reviewThesis(input: BipThesisInput): Promise<unknown>;
+};
+
+function isBipCapabilities(value: unknown): value is BipSdkCapabilities {
+  if (typeof value !== "object" || value === null) return false;
+  const methods = value as Record<string, unknown>;
+  return ["listAgents", "consultSpecialist", "reviewThesis"]
+    .every((name) => typeof methods[name] === "function");
+}
+
+/** The SDK adds Bip as a prototype getter. Old installed versions stay unchanged. */
+export function supportsBipSdk(): boolean {
+  return typeof Object.getOwnPropertyDescriptor(ZyfaiSDK.prototype, "bip")?.get === "function";
+}
+
+/** Older SDKs may support specialist tools but not chat. */
+export function supportsBipChatSdk(): boolean {
+  return supportsBipSdk() &&
+    "BIP_CHAT_API_VERSION" in ZyfaiSDK && ZyfaiSDK.BIP_CHAT_API_VERSION === 1;
+}
 
 export class ZyfaiApiService {
   private readonly baseConfig: SDKConfig;
@@ -87,6 +121,38 @@ export class ZyfaiApiService {
 
   private async sdkForUserScoped(): Promise<ZyfaiSDK> {
     return this.getAuthenticatedSDK();
+  }
+
+  private async bipForUser(): Promise<BipSdkCapabilities> {
+    if (!scopeIncludes("mcp:tools:read")) {
+      throw new Error("Missing scope mcp:tools:read");
+    }
+    const sdk = await this.sdkForUserScoped();
+    const bip: unknown = "bip" in sdk ? sdk.bip : undefined;
+    if (!isBipCapabilities(bip)) {
+      throw new Error("Bip SDK capabilities are unavailable");
+    }
+    return bip;
+  }
+
+  async chatWithBip(input: BipChatInput) {
+    const bip = await this.bipForUser();
+    if (typeof bip.chat !== "function") {
+      throw new Error("Bip chat SDK capability is unavailable");
+    }
+    return bip.chat(input);
+  }
+
+  async listBipAgents() {
+    return (await this.bipForUser()).listAgents();
+  }
+
+  async consultBipSpecialist(input: BipConsultInput) {
+    return (await this.bipForUser()).consultSpecialist(input);
+  }
+
+  async reviewBipThesis(input: BipThesisInput) {
+    return (await this.bipForUser()).reviewThesis(input);
   }
 
   // --- Public reads (partner key) ---
