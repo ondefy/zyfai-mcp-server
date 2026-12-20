@@ -52,7 +52,7 @@ import type {
   UpdateUserProfileRequest,
 } from "@zyfai/sdk";
 import { config } from "../config/env.js";
-import { onlyLiveOpportunities } from "../tools/live-opportunities.js";
+import { DEFAULT_PARTNER_RESERVED_POOLS, onlyPublicLiveOpportunities, type PartnerReservedPool } from "../tools/live-opportunities.js";
 import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
 import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
@@ -162,24 +162,76 @@ export class ZyfaiApiService {
     return this.getPublicSDK().getAvailableProtocols(chainId);
   }
 
+  private partnerReservedPoolsCache: {
+    expiresAt: number;
+    pools: readonly PartnerReservedPool[];
+  } | null = null;
+
+  private async getPartnerReservedPools(): Promise<readonly PartnerReservedPool[]> {
+    const now = Date.now();
+    if (
+      this.partnerReservedPoolsCache &&
+      this.partnerReservedPoolsCache.expiresAt > now
+    ) {
+      return this.partnerReservedPoolsCache.pools;
+    }
+    const base = (
+      config.executionApiUrl ||
+      config.mcpAuthorizationServer ||
+      "https://api.zyf.ai"
+    ).replace(/\/+$/, "");
+    try {
+      const response = await fetch(
+        base + "/api/v1/customization/partner-reserved-pools",
+        { signal: AbortSignal.timeout(3000) },
+      );
+      if (response.ok) {
+        const body = (await response.json()) as unknown;
+        if (Array.isArray(body)) {
+          const parsed: PartnerReservedPool[] = body
+            .filter(
+              (item): item is { protocol: string; pool: string } =>
+                Boolean(item) &&
+                typeof item === "object" &&
+                typeof (item as { protocol?: unknown }).protocol === "string" &&
+                typeof (item as { pool?: unknown }).pool === "string",
+            )
+            .map((item) => ({ protocol: item.protocol, pool: item.pool }));
+          this.partnerReservedPoolsCache = {
+            expiresAt: now + 5 * 60_000,
+            pools: parsed,
+          };
+          return parsed;
+        }
+      }
+    } catch {
+      // Fail closed to the built-in partner-reserved baseline list.
+    }
+    return DEFAULT_PARTNER_RESERVED_POOLS;
+  }
+
   async getConservativeOpportunities(chainId?: SupportedChainId) {
-    return onlyLiveOpportunities(
-      await this.getPublicSDK().getConservativeOpportunities(
+    const [response, reservedPools] = await Promise.all([
+      this.getPublicSDK().getConservativeOpportunities(
         chainId,
         undefined,
         "live",
       ),
-    );
+      this.getPartnerReservedPools(),
+    ]);
+    return onlyPublicLiveOpportunities(response, reservedPools);
   }
 
   async getAggressiveOpportunities(chainId?: SupportedChainId) {
-    return onlyLiveOpportunities(
-      await this.getPublicSDK().getAggressiveOpportunities(
+    const [response, reservedPools] = await Promise.all([
+      this.getPublicSDK().getAggressiveOpportunities(
         chainId,
         undefined,
         "live",
       ),
-    );
+      this.getPartnerReservedPools(),
+    ]);
+    return onlyPublicLiveOpportunities(response, reservedPools);
   }
 
   async getCarryOpportunities(params: { ltv: number; strategy: CarryStrategy }) {
@@ -192,17 +244,19 @@ export class ZyfaiApiService {
     token?: string;
   }) {
     const sdk = this.getPublicSDK();
-    const response =
+    const [response, reservedPools] = await Promise.all([
       params.strategy === "balanced"
-        ? await sdk.getBalancedOpportunities(params.chainId, params.token, "live")
+        ? sdk.getBalancedOpportunities(params.chainId, params.token, "live")
         : params.strategy === "advanced"
-          ? await sdk.getAdvancedOpportunities(params.chainId, params.token, "live")
-          : await sdk.getConservativeOpportunities(
+          ? sdk.getAdvancedOpportunities(params.chainId, params.token, "live")
+          : sdk.getConservativeOpportunities(
               params.chainId,
               params.token,
               "live",
-            );
-    return onlyLiveOpportunities(response);
+            ),
+      this.getPartnerReservedPools(),
+    ]);
+    return onlyPublicLiveOpportunities(response, reservedPools);
   }
 
   async getPoolStatus(params: {

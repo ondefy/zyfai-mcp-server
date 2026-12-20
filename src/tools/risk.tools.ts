@@ -16,7 +16,7 @@ import {
 } from "../config/chains.js";
 import { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
-import { onlyLiveOpportunities } from "./live-opportunities.js";
+import { onlyPublicLiveOpportunities } from "./live-opportunities.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
 import {
   attachPositionRisk,
@@ -67,14 +67,15 @@ export function registerRiskTools(server: McpServer, zyfiApi: ZyfaiApiService) {
           token,
         });
         const rows = Array.isArray(response?.data)
-          ? onlyLiveOpportunities(response.data)
+          ? onlyPublicLiveOpportunities(response.data)
           : [];
-        return toolJsonContent(
-          cappedPayload(rows, limit, {
-            strategy: response?.strategyType ?? strategy ?? "conservative",
-            chainId: chainId ?? null,
-          }),
-        );
+        const capped = capRows(rows, limit ?? DEFAULT_RISK_ROW_LIMIT);
+        return toolJsonContent({
+          strategy: response?.strategyType ?? strategy ?? "conservative",
+          chainId: chainId ?? null,
+          rows: capped.rows,
+          total: capped.total,
+        });
       } catch (error) {
         return toolError(error instanceof Error ? error.message : "Unknown error");
       }

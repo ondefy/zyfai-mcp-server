@@ -4,8 +4,10 @@ import type { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import {
   isAvailableCarryRoute,
   isAvailableOpportunity,
+  isPartnerReservedPool,
   onlyAvailableCarryRoutes,
   onlyLiveOpportunities,
+  onlyPublicLiveOpportunities,
 } from "./live-opportunities.js";
 import { registerRiskTools } from "./risk.tools.js";
 import { registerCarryTools } from "./carry.tools.js";
@@ -65,6 +67,36 @@ describe("isAvailableOpportunity & onlyLiveOpportunities", () => {
   });
 });
 
+describe("onlyPublicLiveOpportunities & partner-reserved pools", () => {
+  it("excludes partner-exclusive pools from public live opportunity results", () => {
+    const filtered = onlyPublicLiveOpportunities([
+      { protocolName: "Morpho", poolName: "Steakhouse USDC", status: "live" },
+      { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live" },
+      { protocolName: "ipor", poolName: "Nvidia Carry Trade Tezos", status: "live" },
+      { protocolName: "Ipor", poolName: "Nvidia Carry Trade", status: "live" },
+    ]);
+
+    expect(filtered.map((row) => row.poolName)).toEqual([
+      "Steakhouse USDC",
+      "Nvidia Carry Trade",
+    ]);
+  });
+
+  it("merges dynamically provided partner-reserved pools with built-in baseline", () => {
+    const filtered = onlyPublicLiveOpportunities(
+      [
+        { protocolName: "Morpho", poolName: "Steakhouse USDC", status: "live" },
+        { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live" },
+        { protocolName: "Euler", poolName: "Partner Only Vault", status: "live" },
+      ],
+      [{ protocol: "Euler", pool: "Partner Only Vault" }],
+    );
+
+    expect(filtered.map((row) => row.poolName)).toEqual(["Steakhouse USDC"]);
+    expect(isPartnerReservedPool(null)).toBe(false);
+  });
+});
+
 describe("isAvailableCarryRoute & onlyAvailableCarryRoutes", () => {
   it("excludes non-executable, zero-liquidity, locked, or non-live carry routes", () => {
     const routes = [
@@ -86,7 +118,7 @@ describe("isAvailableCarryRoute & onlyAvailableCarryRoutes", () => {
 });
 
 describe("MCP opportunity tools enforce availability filtering", () => {
-  it("list_opportunities excludes missing-status, non-live, locked, and zero-liquidity rows", async () => {
+  it("list_opportunities excludes unavailable and partner-exclusive rows and omits truncated", async () => {
     const handlers = new Map<string, (...args: any[]) => Promise<any>>();
     const server = {
       tool: vi.fn((name, _desc, _schema, _annotations, handler) => {
@@ -98,11 +130,13 @@ describe("MCP opportunity tools enforce availability filtering", () => {
         success: true,
         strategyType: "conservative",
         data: [
-          { poolName: "LivePool", status: "live", apy: 5.2 },
-          { poolName: "MissingStatusPool", apy: 9.9 },
-          { poolName: "PausedPool", status: "not_live", apy: 8.1 },
-          { poolName: "LockedPool", status: "live", locked: true, apy: 7.4 },
-          { poolName: "DryPool", status: "live", liquidity: 0, apy: 6.8 },
+          { protocolName: "Morpho", poolName: "LivePool", status: "live", apy: 5.2 },
+          { protocolName: "Aave", poolName: "SecondLivePool", status: "live", apy: 4.9 },
+          { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live", apy: 11.0 },
+          { protocolName: "Morpho", poolName: "MissingStatusPool", apy: 9.9 },
+          { protocolName: "Morpho", poolName: "PausedPool", status: "not_live", apy: 8.1 },
+          { protocolName: "Morpho", poolName: "LockedPool", status: "live", locked: true, apy: 7.4 },
+          { protocolName: "Morpho", poolName: "DryPool", status: "live", liquidity: 0, apy: 6.8 },
         ],
       }),
     };
@@ -112,12 +146,14 @@ describe("MCP opportunity tools enforce availability filtering", () => {
       strategy: "conservative",
       chainId: 8453,
       token: "USDC",
+      limit: 1,
     });
 
     expect(result.structuredContent.rows).toEqual([
-      { poolName: "LivePool", status: "live", apy: 5.2 },
+      { protocolName: "Morpho", poolName: "LivePool", status: "live", apy: 5.2 },
     ]);
-    expect(result.structuredContent.total).toBe(1);
+    expect(result.structuredContent.total).toBe(2);
+    expect(result.structuredContent).not.toHaveProperty("truncated");
   });
 
   it("find_carry_opportunities excludes non-executable carry routes", async () => {
