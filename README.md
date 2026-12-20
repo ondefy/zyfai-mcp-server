@@ -182,3 +182,7 @@ Bip's authenticated specialist tools are documented in the
 with `sdk.bip` and the matching API endpoints. Before that SDK release is
 installed, these tools are not listed. They require the existing read scope
 and an approved Bip wallet; the write-tool setting has no effect on them.
+
+### Carry trade (opt-in preview)
+
+Set `MCP_CARRY_TOOLS_ENABLED=true` only after deploying the companion SDK carry release and enabling carry in the web app. `find_carry_opportunities` discovers indicative Base cbBTC/USDC routes using the SDK; `open_carry_page` provides an authenticated owner handoff for view, deposit, configure and redeem. It does not prepare a signing intent or execute a financial action. Never substitute standard yield tools for carry. Direct personal carry status and write tools require carry-specific delegated API permissions, product-bound intents and a carry-aware signing page; these are not part of this PR. Keep the flag off until cross-repo integration and security tests pass.

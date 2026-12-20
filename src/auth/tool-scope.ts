@@ -4,6 +4,7 @@
  */
 const PUBLIC_TOOLS = new Set([
   "find_opportunities",
+  "find_carry_opportunities",
   "compare_opportunities",
   "get-available-protocols",
   "list_opportunities",
@@ -33,6 +34,7 @@ export function requiredScopeForTool(toolName: string): string | undefined {
     "bip_consult_specialist",
     "bip_review_thesis",
     "get_account",
+    "open_carry_page",
     "get_portfolio",
     "get_positions",
     "preview_action",
@@ -73,6 +75,7 @@ export function requiredScopeForTool(toolName: string): string | undefined {
   return "mcp:tools:read";
 }
 
+// The in-app preparation scope is issued internally. External clients use deposit scope.
 const WRITE_TOOL_SCOPES = [
   "mcp:tools:write:configure",
   "mcp:tools:write:deposit",
@@ -132,7 +135,7 @@ export function collectToolsCallNames(body: unknown): string[] {
  */
 export function authorizeMcpRequestBody(
   body: unknown,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const toolNames = collectToolsCallNames(body);
   for (const toolName of toolNames) {
@@ -146,7 +149,7 @@ export function authorizeMcpRequestBody(
 
 export function authorizeMcpToolCall(
   toolName: string,
-  auth: { scope: string } | undefined,
+  auth: { scope: string; clientId?: string } | undefined,
 ): McpToolCallAuth {
   const required = requiredScopeForTool(toolName);
   if (!required) {
@@ -161,6 +164,21 @@ export function authorizeMcpToolCall(
     };
   }
   const scopes = auth.scope.split(/\s+/).filter(Boolean);
+  if (toolName === "prepare_deposit") {
+    if (
+      (auth.clientId === "zyfai-in-app" &&
+        scopes.includes("mcp:tools:write:prepare-deposit")) ||
+      scopes.includes("mcp:tools:write:deposit")
+    ) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      status: 403,
+      error: "insufficient_scope",
+      message: "Missing scope mcp:tools:write:prepare-deposit",
+    };
+  }
   if (toolName === "withdraw" || toolName === "register_withdraw") {
     if (
       scopes.includes("mcp:tools:write:withdraw") ||
@@ -175,20 +193,6 @@ export function authorizeMcpToolCall(
       message: "Missing scope mcp:tools:write:deposit",
     };
   }
-  if (toolName === "prepare_deposit") {
-    if (
-      scopes.includes("mcp:tools:write:prepare-deposit") ||
-      scopes.includes("mcp:tools:write:deposit")
-    ) {
-      return { ok: true };
-    }
-    return {
-      ok: false,
-      status: 403,
-      error: "insufficient_scope",
-      message: "Missing scope mcp:tools:write:prepare-deposit",
-    };
-  }
   if (!scopes.includes(required)) {
     return {
       ok: false,
@@ -199,3 +203,4 @@ export function authorizeMcpToolCall(
   }
   return { ok: true };
 }
+
