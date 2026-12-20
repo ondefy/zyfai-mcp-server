@@ -52,10 +52,10 @@ import type {
   UpdateUserProfileRequest,
 } from "@zyfai/sdk";
 import { config } from "../config/env.js";
-import { DEFAULT_PARTNER_RESERVED_POOLS, onlyPublicLiveOpportunities, type PartnerReservedPool } from "../tools/live-opportunities.js";
+import { DEFAULT_PARTNER_RESERVED_POOLS, onlyPartnerAllowedLiveOpportunities, onlyPublicLiveOpportunities, type PartnerReservedPool } from "../tools/live-opportunities.js";
 import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
-import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
+import { getMcpAuth, requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
 
 // Compatibility bridge while the SDK capability release is pending. The server
 // keeps its current frozen lockfile and does not advertise unavailable tools.
@@ -210,28 +210,57 @@ export class ZyfaiApiService {
     return DEFAULT_PARTNER_RESERVED_POOLS;
   }
 
-  async getConservativeOpportunities(chainId?: SupportedChainId) {
-    const [response, reservedPools] = await Promise.all([
-      this.getPublicSDK().getConservativeOpportunities(
-        chainId,
-        undefined,
-        "live",
-      ),
-      this.getPartnerReservedPools(),
-    ]);
+  private async getAuthenticatedPartnerPools(): Promise<readonly PartnerReservedPool[] | null> {
+    if (!getMcpAuth() || !scopeIncludes("mcp:tools:read")) {
+      return null;
+    }
+    try {
+      const details = (await this.getUserDetails("USDC")) as {
+        partnerPools?: unknown;
+        user?: { partnerPools?: unknown };
+      };
+      const raw = details?.partnerPools ?? details?.user?.partnerPools;
+      if (!Array.isArray(raw) || raw.length === 0) return null;
+      const parsed: PartnerReservedPool[] = raw
+        .filter(
+          (item): item is { protocol: string; pool: string } =>
+            Boolean(item) &&
+            typeof item === "object" &&
+            typeof (item as { protocol?: unknown }).protocol === "string" &&
+            typeof (item as { pool?: unknown }).pool === "string",
+        )
+        .map((item) => ({ protocol: item.protocol, pool: item.pool }));
+      return parsed.length > 0 ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async filterOpportunitiesForCaller<T>(response: T): Promise<T> {
+    const partnerPools = await this.getAuthenticatedPartnerPools();
+    if (partnerPools) {
+      return onlyPartnerAllowedLiveOpportunities(response, partnerPools);
+    }
+    const reservedPools = await this.getPartnerReservedPools();
     return onlyPublicLiveOpportunities(response, reservedPools);
   }
 
+  async getConservativeOpportunities(chainId?: SupportedChainId) {
+    const response = await this.getPublicSDK().getConservativeOpportunities(
+      chainId,
+      undefined,
+      "live",
+    );
+    return this.filterOpportunitiesForCaller(response);
+  }
+
   async getAggressiveOpportunities(chainId?: SupportedChainId) {
-    const [response, reservedPools] = await Promise.all([
-      this.getPublicSDK().getAggressiveOpportunities(
-        chainId,
-        undefined,
-        "live",
-      ),
-      this.getPartnerReservedPools(),
-    ]);
-    return onlyPublicLiveOpportunities(response, reservedPools);
+    const response = await this.getPublicSDK().getAggressiveOpportunities(
+      chainId,
+      undefined,
+      "live",
+    );
+    return this.filterOpportunitiesForCaller(response);
   }
 
   async getCarryOpportunities(params: { ltv: number; strategy: CarryStrategy }) {
@@ -244,19 +273,17 @@ export class ZyfaiApiService {
     token?: string;
   }) {
     const sdk = this.getPublicSDK();
-    const [response, reservedPools] = await Promise.all([
+    const response =
       params.strategy === "balanced"
-        ? sdk.getBalancedOpportunities(params.chainId, params.token, "live")
+        ? await sdk.getBalancedOpportunities(params.chainId, params.token, "live")
         : params.strategy === "advanced"
-          ? sdk.getAdvancedOpportunities(params.chainId, params.token, "live")
-          : sdk.getConservativeOpportunities(
+          ? await sdk.getAdvancedOpportunities(params.chainId, params.token, "live")
+          : await sdk.getConservativeOpportunities(
               params.chainId,
               params.token,
               "live",
-            ),
-      this.getPartnerReservedPools(),
-    ]);
-    return onlyPublicLiveOpportunities(response, reservedPools);
+            );
+    return this.filterOpportunitiesForCaller(response);
   }
 
   async getPoolStatus(params: {

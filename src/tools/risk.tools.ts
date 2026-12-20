@@ -16,7 +16,8 @@ import {
 } from "../config/chains.js";
 import { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
-import { onlyPublicLiveOpportunities } from "./live-opportunities.js";
+import { getMcpAuth } from "../auth/request-context.js";
+import { onlyLiveOpportunities, onlyPublicLiveOpportunities } from "./live-opportunities.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
 import {
   attachPositionRisk,
@@ -66,9 +67,10 @@ export function registerRiskTools(server: McpServer, zyfiApi: ZyfaiApiService) {
           chainId,
           token,
         });
-        const rows = Array.isArray(response?.data)
-          ? onlyPublicLiveOpportunities(response.data)
-          : [];
+        const rawRows = Array.isArray(response?.data) ? response.data : [];
+        const rows = getMcpAuth()
+          ? onlyLiveOpportunities(rawRows)
+          : onlyPublicLiveOpportunities(rawRows);
         const capped = capRows(rows, limit ?? DEFAULT_RISK_ROW_LIMIT);
         return toolJsonContent({
           strategy: response?.strategyType ?? strategy ?? "conservative",

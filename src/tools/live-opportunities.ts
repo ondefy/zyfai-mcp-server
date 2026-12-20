@@ -5,8 +5,8 @@ export interface PartnerReservedPool {
 
 /**
  * Baseline partner-exclusive pools from zyfai-api partner-executor.constants.ts.
- * Excluded from public/unauthenticated opportunity reads so non-partner users
- * are never shown pools they cannot be allocated to on-chain.
+ * Excluded from public/unauthenticated and non-partner opportunity reads so
+ * ineligible users are never shown pools they cannot be allocated to on-chain.
  */
 export const DEFAULT_PARTNER_RESERVED_POOLS: readonly PartnerReservedPool[] = [
   { protocol: "Ipor", pool: "USDC Lending Optimizer Tezos" },
@@ -19,13 +19,8 @@ function normalizedKey(protocol: string, pool: string): string {
   return `${protocol.trim().toLowerCase()}:${pool.trim().toLowerCase()}`;
 }
 
-export function buildPartnerReservedPoolKeys(
-  pools: readonly PartnerReservedPool[] = DEFAULT_PARTNER_RESERVED_POOLS,
-): ReadonlySet<string> {
+function poolKeysOf(pools: readonly PartnerReservedPool[]): ReadonlySet<string> {
   const keys = new Set<string>();
-  for (const entry of DEFAULT_PARTNER_RESERVED_POOLS) {
-    keys.add(normalizedKey(entry.protocol, entry.pool));
-  }
   for (const entry of pools) {
     if (entry?.protocol && entry?.pool) {
       keys.add(normalizedKey(entry.protocol, entry.pool));
@@ -34,13 +29,20 @@ export function buildPartnerReservedPoolKeys(
   return keys;
 }
 
+export function buildPartnerReservedPoolKeys(
+  pools: readonly PartnerReservedPool[] = DEFAULT_PARTNER_RESERVED_POOLS,
+): ReadonlySet<string> {
+  const keys = new Set<string>(poolKeysOf(DEFAULT_PARTNER_RESERVED_POOLS));
+  for (const key of poolKeysOf(pools)) {
+    keys.add(key);
+  }
+  return keys;
+}
+
 const DEFAULT_PARTNER_RESERVED_POOL_KEYS = buildPartnerReservedPoolKeys();
 
-export function isPartnerReservedPool(
-  row: unknown,
-  reservedKeys: ReadonlySet<string> = DEFAULT_PARTNER_RESERVED_POOL_KEYS,
-): boolean {
-  if (!row || typeof row !== "object") return false;
+function rowPoolKey(row: unknown): string | null {
+  if (!row || typeof row !== "object") return null;
   const candidate = row as {
     protocolName?: unknown;
     protocol_name?: unknown;
@@ -52,8 +54,16 @@ export function isPartnerReservedPool(
   const protocol =
     candidate.protocolName ?? candidate.protocol_name ?? candidate.protocol;
   const pool = candidate.poolName ?? candidate.pool_name ?? candidate.pool;
-  if (typeof protocol !== "string" || typeof pool !== "string") return false;
-  return reservedKeys.has(normalizedKey(protocol, pool));
+  if (typeof protocol !== "string" || typeof pool !== "string") return null;
+  return normalizedKey(protocol, pool);
+}
+
+export function isPartnerReservedPool(
+  row: unknown,
+  reservedKeys: ReadonlySet<string> = DEFAULT_PARTNER_RESERVED_POOL_KEYS,
+): boolean {
+  const key = rowPoolKey(row);
+  return key !== null && reservedKeys.has(key);
 }
 
 export function isAvailableOpportunity(row: unknown): boolean {
@@ -111,6 +121,22 @@ export function onlyPublicLiveOpportunities<T>(
     data,
     (row) => isAvailableOpportunity(row) && !isPartnerReservedPool(row, reservedKeys),
   );
+}
+
+/**
+ * Keep only live, available opportunities explicitly whitelisted for an
+ * authenticated partner wallet (mirrors zyfai-api isPoolAllowedForUser).
+ */
+export function onlyPartnerAllowedLiveOpportunities<T>(
+  data: T,
+  allowedPools: readonly PartnerReservedPool[],
+): T {
+  const allowedKeys = poolKeysOf(allowedPools);
+  return filterOpportunityPayload(data, (row) => {
+    if (!isAvailableOpportunity(row)) return false;
+    const key = rowPoolKey(row);
+    return key !== null && allowedKeys.has(key);
+  });
 }
 
 export function isAvailableCarryRoute(route: unknown): boolean {

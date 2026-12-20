@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { runWithMcpAuth } from "../auth/request-context.js";
 import type { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import {
   isAvailableCarryRoute,
@@ -7,10 +8,20 @@ import {
   isPartnerReservedPool,
   onlyAvailableCarryRoutes,
   onlyLiveOpportunities,
+  onlyPartnerAllowedLiveOpportunities,
   onlyPublicLiveOpportunities,
 } from "./live-opportunities.js";
 import { registerRiskTools } from "./risk.tools.js";
 import { registerCarryTools } from "./carry.tools.js";
+
+const testAuth = {
+  userId: "partner-user",
+  eoa: "0x1111111111111111111111111111111111111111",
+  scope: "mcp:tools:read",
+  sessionId: "sess-1",
+  clientId: "client-1",
+  mcpAccessToken: "token",
+};
 
 describe("isAvailableOpportunity & onlyLiveOpportunities", () => {
   it("keeps only rows explicitly marked live (case-insensitive, trimmed) and available", () => {
@@ -67,8 +78,8 @@ describe("isAvailableOpportunity & onlyLiveOpportunities", () => {
   });
 });
 
-describe("onlyPublicLiveOpportunities & partner-reserved pools", () => {
-  it("excludes partner-exclusive pools from public live opportunity results", () => {
+describe("partner-reserved and partner-allowed opportunity filtering", () => {
+  it("excludes partner-exclusive pools from public/non-partner results", () => {
     const filtered = onlyPublicLiveOpportunities([
       { protocolName: "Morpho", poolName: "Steakhouse USDC", status: "live" },
       { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live" },
@@ -95,6 +106,24 @@ describe("onlyPublicLiveOpportunities & partner-reserved pools", () => {
     expect(filtered.map((row) => row.poolName)).toEqual(["Steakhouse USDC"]);
     expect(isPartnerReservedPool(null)).toBe(false);
   });
+
+  it("scopes eligible partner users strictly to their live whitelisted partner pools", () => {
+    const filtered = onlyPartnerAllowedLiveOpportunities(
+      [
+        { protocolName: "Morpho", poolName: "Steakhouse USDC", status: "live" },
+        { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live" },
+        { protocolName: "Ipor", poolName: "Nvidia Carry Trade Tezos", status: "not_live" },
+      ],
+      [
+        { protocol: "Ipor", pool: "USDC Lending Optimizer Tezos" },
+        { protocol: "Ipor", pool: "Nvidia Carry Trade Tezos" },
+      ],
+    );
+
+    expect(filtered.map((row) => row.poolName)).toEqual([
+      "USDC Lending Optimizer Tezos",
+    ]);
+  });
 });
 
 describe("isAvailableCarryRoute & onlyAvailableCarryRoutes", () => {
@@ -117,8 +146,8 @@ describe("isAvailableCarryRoute & onlyAvailableCarryRoutes", () => {
   });
 });
 
-describe("MCP opportunity tools enforce availability filtering", () => {
-  it("list_opportunities excludes unavailable and partner-exclusive rows and omits truncated", async () => {
+describe("MCP opportunity tools enforce availability and partner eligibility", () => {
+  it("list_opportunities excludes unavailable and partner-exclusive rows when unauthenticated and omits truncated", async () => {
     const handlers = new Map<string, (...args: any[]) => Promise<any>>();
     const server = {
       tool: vi.fn((name, _desc, _schema, _annotations, handler) => {
@@ -153,6 +182,39 @@ describe("MCP opportunity tools enforce availability filtering", () => {
       { protocolName: "Morpho", poolName: "LivePool", status: "live", apy: 5.2 },
     ]);
     expect(result.structuredContent.total).toBe(2);
+    expect(result.structuredContent).not.toHaveProperty("truncated");
+  });
+
+  it("list_opportunities preserves entitled partner pools returned by the service for authenticated callers", async () => {
+    const handlers = new Map<string, (...args: any[]) => Promise<any>>();
+    const server = {
+      tool: vi.fn((name, _desc, _schema, _annotations, handler) => {
+        handlers.set(name, handler);
+      }),
+    };
+    const api = {
+      listOpportunities: vi.fn().mockResolvedValue({
+        success: true,
+        strategyType: "conservative",
+        data: [
+          { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live", apy: 11.0 },
+          { protocolName: "Ipor", poolName: "Nvidia Carry Trade Tezos", status: "not_live", apy: 9.0 },
+        ],
+      }),
+    };
+
+    registerRiskTools(server as unknown as McpServer, api as unknown as ZyfaiApiService);
+    const result = await runWithMcpAuth(testAuth, () =>
+      handlers.get("list_opportunities")!({
+        strategy: "conservative",
+        chainId: 8453,
+        token: "USDC",
+      }),
+    );
+
+    expect(result.structuredContent.rows).toEqual([
+      { protocolName: "Ipor", poolName: "USDC Lending Optimizer Tezos", status: "live", apy: 11.0 },
+    ]);
     expect(result.structuredContent).not.toHaveProperty("truncated");
   });
 
