@@ -12,6 +12,7 @@ import { registerRiskTools } from "./risk.tools.js";
 import { registerAgentTools } from "./agent.tools.js";
 import { registerAgentWriteTools } from "./agent-write.tools.js";
 import { config } from "../config/env.js";
+import { registerCarryTools } from "./carry.tools.js";
 
 /**
  * Register the tool surface.
@@ -23,6 +24,7 @@ import { config } from "../config/env.js";
  */
 export function registerAllTools(server: McpServer, zyfiApi: ZyfaiApiService) {
   registerAgentTools(server, zyfiApi);
+  if (config.mcpCarryToolsEnabled) registerCarryTools(server, zyfiApi);
   if (config.mcpWriteToolsEnabled) {
     registerAgentWriteTools(server, zyfiApi);
   }
