@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
+import type { BipStreamOptions } from "../services/bip-stream.js";
 import { supportsBipChatSdk, type ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
@@ -11,6 +12,42 @@ const thesisFields = {
   entryDate: z.string().datetime({ offset: true }).nullable().optional()
     .describe("Optional date-time context; not proof of an executed position"),
 };
+
+type McpProgressExtra = {
+  _meta?: { progressToken?: string | number };
+  signal?: AbortSignal;
+  sendNotification?: (notification: {
+    method: "notifications/progress";
+    params: {
+      progressToken: string | number;
+      progress: number;
+      total?: number;
+      message?: string;
+    };
+  }) => Promise<void>;
+};
+
+function createProgressOptions(extra?: McpProgressExtra): BipStreamOptions | undefined {
+  const progressToken = extra?._meta?.progressToken;
+  if (progressToken === undefined || typeof extra?.sendNotification !== "function") {
+    return undefined;
+  }
+  const sendNotification = extra.sendNotification.bind(extra);
+  return {
+    signal: extra.signal,
+    onProgress: (event) => {
+      void sendNotification({
+        method: "notifications/progress",
+        params: {
+          progressToken,
+          progress: event.step,
+          ...(event.total !== undefined ? { total: event.total } : {}),
+          message: event.label,
+        },
+      }).catch(() => undefined);
+    },
+  };
+}
 
 async function readBip(run: () => Promise<unknown>) {
   try {
@@ -50,7 +87,10 @@ export function registerBipTools(
         clientCorrelationId: z.string().max(64).optional(),
       },
       READ_TOOL_ANNOTATIONS,
-      async (input) => readBip(() => api.chatWithBip(input)),
+      async (input, extra) => {
+        const progress = createProgressOptions(extra as McpProgressExtra);
+        return readBip(() => (progress ? api.chatWithBip(input, progress) : api.chatWithBip(input)));
+      },
     );
   }
   server.tool(
@@ -68,13 +108,23 @@ export function registerBipTools(
       agent: z.string().trim().min(1).max(64).describe("Specialist ID from bip_list_agents"),
     },
     READ_TOOL_ANNOTATIONS,
-    async (input) => readBip(() => api.consultBipSpecialist(input)),
+    async (input, extra) => {
+      const progress = createProgressOptions(extra as McpProgressExtra);
+      return readBip(() =>
+        progress ? api.consultBipSpecialist(input, progress) : api.consultBipSpecialist(input),
+      );
+    },
   );
   server.tool(
     "bip_review_thesis",
     "Ask the Bip crew to review one thesis in parallel for the authenticated owner. Returns individual reviews, evidence references, completed and unavailable counts. Confidence is a judgement, not a probability. Does not execute transactions.",
     thesisFields,
     READ_TOOL_ANNOTATIONS,
-    async (input) => readBip(() => api.reviewBipThesis(input)),
+    async (input, extra) => {
+      const progress = createProgressOptions(extra as McpProgressExtra);
+      return readBip(() =>
+        progress ? api.reviewBipThesis(input, progress) : api.reviewBipThesis(input),
+      );
+    },
   );
 }
