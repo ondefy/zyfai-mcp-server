@@ -52,6 +52,7 @@ import type {
   UpdateUserProfileRequest,
 } from "@zyfai/sdk";
 import { config } from "../config/env.js";
+import { onlyLiveOpportunities } from "../tools/live-opportunities.js";
 import { discoverCarry, type CarryStrategy } from "./carry.js";
 import { exchangeMcpSessionCredential } from "../auth/session-credential.js";
 import { requireMcpAuth, scopeIncludes } from "../auth/request-context.js";
@@ -162,18 +163,22 @@ export class ZyfaiApiService {
   }
 
   async getConservativeOpportunities(chainId?: SupportedChainId) {
-    return this.getPublicSDK().getConservativeOpportunities(
-      chainId,
-      undefined,
-      "live",
+    return onlyLiveOpportunities(
+      await this.getPublicSDK().getConservativeOpportunities(
+        chainId,
+        undefined,
+        "live",
+      ),
     );
   }
 
   async getAggressiveOpportunities(chainId?: SupportedChainId) {
-    return this.getPublicSDK().getAggressiveOpportunities(
-      chainId,
-      undefined,
-      "live",
+    return onlyLiveOpportunities(
+      await this.getPublicSDK().getAggressiveOpportunities(
+        chainId,
+        undefined,
+        "live",
+      ),
     );
   }
 
@@ -187,13 +192,17 @@ export class ZyfaiApiService {
     token?: string;
   }) {
     const sdk = this.getPublicSDK();
-    if (params.strategy === "balanced") {
-      return sdk.getBalancedOpportunities(params.chainId, params.token, "live");
-    }
-    if (params.strategy === "advanced") {
-      return sdk.getAdvancedOpportunities(params.chainId, params.token, "live");
-    }
-    return sdk.getConservativeOpportunities(params.chainId, params.token, "live");
+    const response =
+      params.strategy === "balanced"
+        ? await sdk.getBalancedOpportunities(params.chainId, params.token, "live")
+        : params.strategy === "advanced"
+          ? await sdk.getAdvancedOpportunities(params.chainId, params.token, "live")
+          : await sdk.getConservativeOpportunities(
+              params.chainId,
+              params.token,
+              "live",
+            );
+    return onlyLiveOpportunities(response);
   }
 
   async getPoolStatus(params: {

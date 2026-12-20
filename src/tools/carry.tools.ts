@@ -6,6 +6,7 @@ import { config } from "../config/env.js";
 import { carryPageUrl } from "../services/carry.js";
 import type { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
+import { onlyAvailableCarryRoutes } from "./live-opportunities.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
 
 /** Discovery uses the SDK. Money movement stays on the owner-authenticated carry page. */
@@ -21,7 +22,9 @@ export function registerCarryTools(server: McpServer, api: ZyfaiApiService) {
     async ({ ltv, strategy }) => {
       try {
         const tier = { conservative: "safe", balanced: "degen", advanced: "async" } as const;
-        const routes = await api.getCarryOpportunities({ ltv, strategy: tier[strategy] });
+        const routes = onlyAvailableCarryRoutes(
+          await api.getCarryOpportunities({ ltv, strategy: tier[strategy] }),
+        );
         return toolJsonContent({
           productType: "carry", chainId: 8453, collateralAsset: "cbBTC", borrowAsset: "USDC",
           targetLtv: ltv, quoteType: "indicative", routes,
