@@ -21,6 +21,7 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { base } from "viem/chains";
+import { isAvailableOpportunity } from "../tools/live-opportunities.js";
 
 const INTEGRATION_ENV_PREFIX: Record<BackendEnvironment, string> = {
   local: "LOCAL",
@@ -419,8 +420,8 @@ export async function integrationManualUsdcTargets(
   const seen = new Set<string>();
   for (const opportunity of ranked) {
     if (!opportunity.protocolName || !opportunity.poolName) continue;
-    const status = opportunity.status?.toLowerCase().replace(/[\s_]/g, "");
-    if (status === "notlive") continue;
+    // Same rule as the MCP tools: only explicitly live opportunities count.
+    if (!isAvailableOpportunity(opportunity)) continue;
     const protocolId = protocolIdByName.get(
       opportunity.protocolName.toLowerCase(),
     );

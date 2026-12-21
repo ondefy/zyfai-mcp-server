@@ -16,6 +16,8 @@ import {
 } from "../config/chains.js";
 import { ZyfaiApiService } from "../services/zyfai-api.service.js";
 import { READ_TOOL_ANNOTATIONS } from "./tool-annotations.js";
+import { getMcpAuth } from "../auth/request-context.js";
+import { onlyLiveOpportunities, onlyPublicLiveOpportunities } from "./live-opportunities.js";
 import { toolError, toolJsonContent } from "./tool-response.js";
 import {
   attachPositionRisk,
@@ -50,7 +52,7 @@ function cappedPayload(rows: unknown[], limit?: number, extra?: Record<string, u
 export function registerRiskTools(server: McpServer, zyfiApi: ZyfaiApiService) {
   server.tool(
     "list_opportunities",
-    "Live yield opportunities for a strategy, including the catalog risk field. Public read.",
+    "Live, available yield opportunities for a strategy, including the catalog risk field. Public read.",
     {
       strategy: strategySchema.optional().describe("Default conservative"),
       chainId: optionalChainIdSchema.describe(CHAIN_ID_DESCRIPTION),
@@ -65,13 +67,17 @@ export function registerRiskTools(server: McpServer, zyfiApi: ZyfaiApiService) {
           chainId,
           token,
         });
-        const rows = Array.isArray(response?.data) ? response.data : [];
-        return toolJsonContent(
-          cappedPayload(rows, limit, {
-            strategy: response?.strategyType ?? strategy ?? "conservative",
-            chainId: chainId ?? null,
-          }),
-        );
+        const rawRows = Array.isArray(response?.data) ? response.data : [];
+        const rows = getMcpAuth()
+          ? onlyLiveOpportunities(rawRows)
+          : onlyPublicLiveOpportunities(rawRows);
+        const capped = capRows(rows, limit ?? DEFAULT_RISK_ROW_LIMIT);
+        return toolJsonContent({
+          strategy: response?.strategyType ?? strategy ?? "conservative",
+          chainId: chainId ?? null,
+          rows: capped.rows,
+          total: capped.total,
+        });
       } catch (error) {
         return toolError(error instanceof Error ? error.message : "Unknown error");
       }
